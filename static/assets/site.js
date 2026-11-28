@@ -1,5 +1,24 @@
-// Thumb tabs (appear after the cover, highlight the section in view) and the theme switch.
+// Cover sizing, thumb tabs (appear after the cover, highlight the section in view) and the theme switch.
 (() => {
+  // Grow the cover (and inner-page band) to the next whole square, so the tile column ends flush
+  // instead of leaving a strip under its last square. Without JS the column simply stops early.
+  const snap = () => {
+    for (const box of document.querySelectorAll(".cover, .band")) {
+      const column = box.querySelector(".column");
+      if (!column) continue;
+      box.style.minHeight = "";
+      const cs = getComputedStyle(column);
+      const sq = parseFloat(cs.gridTemplateColumns), gap = parseFloat(cs.rowGap);
+      const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+      if (!(sq > 0)) continue;
+      const rows = Math.ceil((box.getBoundingClientRect().height - pad + gap) / (sq + gap) - 0.001);
+      box.style.minHeight = (rows * (sq + gap) - gap + pad) + "px";
+    }
+  };
+  snap();
+  addEventListener("resize", snap);
+  document.fonts?.ready.then(snap);
+
   const nav = document.querySelector(".thumbs");
   const cover = document.querySelector(".cover");
   if (nav && cover) {

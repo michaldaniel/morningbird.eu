@@ -98,7 +98,7 @@ a:hover { color: var(--blue); }
 .column .tile:nth-child(even) { --ink: var(--sky); }
 .column .tile:nth-child(odd) { --ink: var(--spine-white); }
 .board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
-.fileno { align-self: flex-end; text-align: right; margin: 0; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
+.fileno { align-self: flex-end; text-align: right; margin: 0; white-space: nowrap; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
 .twoline { margin: 0 0 .55rem; font: 700 1.05rem/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
 .cover-title h1 { margin: 0 0 1.2rem; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8.2vw, 6.4rem); line-height: .86; letter-spacing: -.025em; color: var(--name); }
 /* Quick reference: contact details as a printed data table */
