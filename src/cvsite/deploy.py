@@ -60,7 +60,7 @@ def main() -> None:
         out = build(args.content, Path(tmp) / "site", require_private=True)
         stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%d-%H%M%S")
         release = f"{base}/releases/{stamp}"
-        upload = [rsync, "-rlpt", "--delete", "--no-owner", "--no-group", "--chmod=D755,F644",
+        upload = [rsync, "-rlpt", "--delete", "--no-owner", "--no-group", "--chmod=D755,F644", "--exclude=.*",
                   f"--link-dest={base}/current/", f"{out}/", f"{host}:{release}/"]
 
         if args.dry_run:
