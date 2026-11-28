@@ -117,7 +117,7 @@ a:hover { color: var(--blue); }
 
 /* ── Stripe tiles: the monogram's bands ─────────────────── */
 .tiles { --t: clamp(2.2rem, 5vw, 3.4rem); display: grid; grid-auto-flow: column; grid-auto-columns: var(--t); grid-template-rows: var(--t); gap: .45rem; padding: .45rem 0; overflow: hidden; }
-.tile { aspect-ratio: 1; background: linear-gradient(60deg, var(--blue) 0 29%, var(--paper) 29% 41%, var(--blue) 41% 70%, var(--paper) 70% 82%, var(--blue) 82%); }
+.tile { aspect-ratio: 1; --ink: var(--blue); --cut: var(--paper); background: linear-gradient(60deg, var(--ink) 0 29%, var(--cut) 29% 41%, var(--ink) 41% 70%, var(--cut) 70% 82%, var(--ink) 82%); }
 
 /* ── Pages ──────────────────────────────────────────────── */
 .sheet { display: block; padding: 1.5rem var(--pad) 4rem 0; }

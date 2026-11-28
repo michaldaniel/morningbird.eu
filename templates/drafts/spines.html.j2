@@ -1,0 +1,62 @@
+{% set b = cv.basics %}
+{% set mark %}{% include "_mark.svg.j2" %}{% endset %}
+{% macro cover(spine_class, label, note) %}
+<section class="variant">
+  <div class="vlabel">{{ label }} <span>{{ note }}</span></div>
+  <header class="cover">
+    <div class="spine {{ spine_class }}" aria-hidden="true">{{ caller() }}{{ mark }}</div>
+    <div class="board">
+      <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+      <div class="cover-foot">
+        <div class="cover-title"><p class="twoline">Reference Manual<br>{{ b.label }}</p><h1>{{ b.name }}</h1></div>
+        <table class="quickref"><caption>Quick reference</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
+          <tr><th>Focus</th><td>{{ b.headline }}</td></tr><tr><th>Location</th><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
+          <tr><th>Mail</th><td><a href="#">{{ b.email }}</a></td></tr>{% for p in b.profiles %}<tr><th>{{ p.network }}</th><td><a href="#">{{ p.url | host }}</a></td></tr>{% endfor %}
+        </tbody></table>
+        <nav class="contents"><table class="quickref"><caption>Contents</caption><thead><tr><th>No.</th><th>Section</th></tr></thead><tbody>
+          {% for s in sections[:4] %}<tr><th>{{ s.num }}</th><td><a href="#">{{ s.title }}</a></td></tr>{% endfor %}
+        </tbody></table></nav>
+      </div>
+    </div>
+  </header>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Spine drafts</title>
+<link rel="stylesheet" href="/assets/site.css?v={{ css_v }}">
+<style>
+  .vlabel { position: sticky; top: 0; z-index: 30; display: flex; gap: 1rem; padding: .45rem 1rem; background: #111; color: #eee; font: 700 .85rem/1.3 var(--label); }
+  .vlabel span { font-weight: 400; opacity: .75; }
+  .variant { border-bottom: 10px solid #111; }
+  .after { padding: 1.2rem var(--pad) 1.4rem 0; } .after p { margin: 0; color: var(--ink-2); font-family: var(--label); }
+  .spine.tiled::before { display: none; }
+  .spine.tiled svg { z-index: 2; }
+  .stack { position: absolute; inset: 0; overflow: hidden; }
+
+  /* H: one vertical column of tiles as the binding strip */
+  .h .stack { right: auto; width: clamp(1.6rem, 2.6vw, 2.2rem); display: grid; grid-auto-rows: clamp(1.6rem, 2.6vw, 2.2rem); gap: .35rem; padding: .35rem 0 0 .35rem; box-sizing: content-box; }
+  .h .tile { --ink: var(--sky); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+
+  /* I and J: horizontal bars of tiles, alternating pattern colours, like the IBM stripes */
+  .bars .stack { display: grid; grid-template-rows: 1.35fr repeat(6, 1fr); }
+  .bars .bar { display: grid; grid-auto-flow: column; grid-auto-columns: var(--t); gap: .3rem; align-content: center; overflow: hidden; padding: 0 .3rem; --t: clamp(1.7rem, 2.8vw, 2.3rem); }
+  .bars .bar:first-child { visibility: hidden; }
+  .bars .bar .tile { height: var(--t); }
+  .i .bar:nth-child(even) .tile { --ink: var(--sky); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+  .i .bar:nth-child(odd) .tile { --ink: var(--spine-white); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+  .j .bar:nth-child(even) .tile { --ink: var(--blue); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+  .j .bar:nth-child(odd) .tile { --ink: var(--sky); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+  .bars svg { top: 1.4rem !important; }
+</style>
+</head>
+<body>
+{% call cover("", "F · Current", "binding strip of plain sky and board stripes") %}{% endcall %}
+{% call cover("tiled h", "H · Tile column", "the binding strip becomes one column of monogram tiles, sky bands on the spine board") %}<div class="stack">{% for _ in range(30) %}<div class="tile"></div>{% endfor %}</div>{% endcall %}
+{% call cover("tiled bars i", "I · Tile bars, sky and board", "the old IBM stripes rebuilt from tiles: sky bars alternate with board-white bars") %}<div class="stack">{% for _ in range(7) %}<div class="bar">{% for _ in range(14) %}<div class="tile"></div>{% endfor %}</div>{% endfor %}</div>{% endcall %}
+{% call cover("tiled bars j", "J · Tile bars, two blues", "same bars in the two blue inks: deep blue alternates with sky") %}<div class="stack">{% for _ in range(7) %}<div class="bar">{% for _ in range(14) %}<div class="tile"></div>{% endfor %}</div>{% endfor %}</div>{% endcall %}
+</body>
+</html>
