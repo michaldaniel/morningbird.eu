@@ -87,7 +87,10 @@ a:hover { color: var(--blue); }
    edge so its 60° bands line up with the tiles below; then white and blue tiles alternate. */
 .spine { position: relative; background: var(--kraft); }
 /* clip-path trims the column top and bottom but lets the monogram's full stop hang out to the right */
-.column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-auto-rows: var(--sq); gap: .4rem; padding: .4rem; clip-path: inset(0 -40rem 0 0); --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
+/* never a cut square: auto-fill makes only the rows that fit whole; leftover squares land in zero-height rows */
+.column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-template-rows: repeat(auto-fill, var(--sq)); grid-auto-rows: 0; gap: .4rem; padding: .4rem; clip-path: inset(0 -40rem 0 0); --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
+.column > * { min-height: 0; overflow: hidden; }
+.column .tile { aspect-ratio: auto; height: 100%; }
 .column .logo { position: relative; z-index: 1; display: flex; align-items: center; }
 /* the M's bands span the square; the full stop (the last ~16% of the drawing) overhangs the column */
 .column .logo svg { flex: none; width: 119.5%; height: auto; fill: var(--cover-ink); }
@@ -121,7 +124,9 @@ a:hover { color: var(--blue); }
 .band-back { margin: .9rem 0 0; font-family: var(--label); font-size: .95rem; }
 
 /* ── Stripe tiles: the monogram's bands ─────────────────── */
-.tiles { --t: clamp(2.2rem, 5vw, 3.4rem); display: grid; grid-auto-flow: column; grid-auto-columns: var(--t); grid-template-rows: var(--t); gap: .45rem; padding: .45rem 0; overflow: hidden; }
+/* never a cut square: one row of as many whole tiles as fit, centred; the rest drop into zero-height rows */
+.tiles { --t: clamp(2.2rem, 5vw, 3.4rem); display: grid; grid-template-columns: repeat(auto-fill, var(--t)); grid-template-rows: var(--t); grid-auto-rows: 0; justify-content: center; column-gap: .45rem; row-gap: 0; padding: .45rem 0; overflow: hidden; }
+.tiles .tile { aspect-ratio: auto; min-height: 0; }
 .tile { aspect-ratio: 1; --ink: var(--blue); --cut: var(--paper); background: linear-gradient(60deg, var(--ink) 0 29%, var(--cut) 29% 41%, var(--ink) 41% 70%, var(--cut) 70% 82%, var(--ink) 82%); }
 
 /* ── Pages ──────────────────────────────────────────────── */
