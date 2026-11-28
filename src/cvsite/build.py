@@ -65,7 +65,8 @@ def check_no_private_data(out: Path, folder: Path) -> None:
         raise SystemExit("Private data found in the public build, output deleted:\n  " + "\n  ".join(leaks))
 
 
-def build(content_path: str | None = None, out: Path | None = None, today: dt.date | None = None) -> Path:
+def build(content_path: str | None = None, out: Path | None = None, today: dt.date | None = None,
+          drafts: bool = False) -> Path:
     folder = content.content_dir(content_path)
     out = out or ROOT / "dist"
     today = today or dt.date.today()
@@ -97,6 +98,13 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         target = work / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(env.get_template(template).render(**common, **extra), encoding="utf-8")
+
+    # Design drafts (templates/drafts/*.j2): only for local previews, never in a deployable build.
+    if drafts:
+        for template in sorted((ROOT / "templates" / "drafts").glob("*.html.j2")):
+            target = work / "drafts" / template.name.removesuffix(".j2")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(env.get_template(f"drafts/{template.name}").render(**common, canonical=None), encoding="utf-8")
 
     (work / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
     (work / "sitemap.xml").write_text(

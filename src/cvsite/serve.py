@@ -21,13 +21,13 @@ def main() -> None:
     args = parser.parse_args()
 
     out = ROOT / "dist"
-    build(args.content, out)
+    build(args.content, out, drafts=True)
     folder = content.content_dir(args.content)
 
     def rebuild_on_change():
         for changes in watch(ROOT / "templates", ROOT / "static", ROOT / "src", ROOT / "site.toml", folder):
             try:
-                build(args.content, out)
+                build(args.content, out, drafts=True)
                 print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})")
             except SystemExit as error:   # keep serving after a failed build
                 print(f"build failed: {error}")
@@ -41,7 +41,7 @@ def main() -> None:
             raise
         raise SystemExit(f"Port {args.port} is already in use. Try: uv run serve --port {args.port + 1}")
     with server:
-        print(f"serving http://127.0.0.1:{args.port}")
+        print(f"serving http://127.0.0.1:{args.port}  (drafts: /drafts/)")
         server.serve_forever()
 
 

@@ -1,0 +1,185 @@
+{% set b = cv.basics %}
+{% set mark %}{% include "_mark.svg.j2" %}{% endset %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Header drafts</title>
+<link rel="stylesheet" href="/assets/site.css?v={{ css_v }}">
+<style>
+  /* Draft-only styles. Everything below the header strip is the real page styling. */
+  .vlabel { position: sticky; top: 0; z-index: 30; display: flex; gap: 1rem; align-items: baseline; padding: .45rem 1rem; background: #111; color: #eee; font: 700 .85rem/1.3 var(--label); letter-spacing: .03em; }
+  .vlabel span { font-weight: 400; opacity: .75; }
+  .variant { border-bottom: 10px solid #111; }
+  .after { padding: 1.2rem var(--pad) 1.4rem 0; }
+  .after p { margin: 0; color: var(--ink-2); font-family: var(--label); }
+
+  /* B · Systems Reference Library page */
+  .lib { position: relative; padding: 2.2rem var(--pad) 2.4rem 0; overflow: hidden; }
+  .lib .top { display: grid; grid-template-columns: var(--spine) 1fr auto; column-gap: var(--pad); align-items: center; }
+  .lib .block { justify-self: end; display: grid; place-items: center; width: 4.6rem; height: 4.6rem; background: #8f8d88; }
+  .lib .block svg { width: 70%; fill: #f2f0ea; }
+  .lib .series { font-family: var(--display); font-weight: 600; font-size: 1.45rem; }
+  .lib .fileno { font-family: var(--text); font-size: .8rem; text-align: right; line-height: 1.4; color: var(--ink-2); margin: 0; align-self: start; }
+  .lib .main { margin-top: 3.2rem; }
+  .lib h1 { margin: 0 0 1rem; font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1; }
+  .lib .abstract { margin: 0 0 .9rem; max-width: 52ch; }
+  .lib .contact { font-size: .92rem; margin-top: 1rem; }
+  .lib .tabs { position: absolute; right: 0; top: 2rem; bottom: 2rem; display: flex; flex-direction: column; gap: .7rem; }
+  .lib .tabs i { width: 2.4rem; flex: 1; background: var(--tab); }
+
+  /* C · Zilog technical manual */
+  .zil { position: relative; background: var(--paper); }
+  .zil .inner { display: grid; grid-template-columns: var(--spine) minmax(0, 1fr); column-gap: var(--pad); padding: 2rem var(--pad) 2.4rem 0; min-height: 22rem; }
+  .zil .logo { grid-column: 2; justify-self: end; text-align: center; color: var(--blue); width: 7rem; }
+  .zil .logo svg { width: 100%; fill: currentColor; display: block; }
+  .zil .logo span { display: block; font: 700 1.05rem/1 var(--label); margin-top: .35rem; }
+  .zil .title { grid-column: 2; align-self: end; text-align: center; margin-top: 1.5rem; }
+  .zil h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 6.5vw, 4.6rem); line-height: .95; letter-spacing: -.01em; }
+  .zil .sub { margin: .5rem 0 0; font-family: var(--display); font-size: 1.5rem; }
+  .zil .steps { display: grid; grid-auto-flow: column; grid-auto-columns: 4.2rem; grid-template-rows: 4.2rem 4.2rem; gap: .5rem; padding: 0 0 0 .5rem; overflow: hidden; }
+  .zil .steps .tile:nth-child(2n) { visibility: var(--hole, visible); }
+  .zil .floor { background: var(--back); color: var(--back-ink); padding: 1.1rem var(--pad) 1.3rem calc(var(--spine) + var(--pad)); font-family: var(--label); display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
+  .zil .floor a { text-decoration-color: var(--sky); }
+
+  /* D · Reference card */
+  .card { --card: #cfd8d1; --card-ink: #1d211f; background: var(--card); color: var(--card-ink); padding: 2rem var(--pad) 2rem 0; }
+  :root[data-theme="dark"] .card { --card: #2a312d; --card-ink: #e7ece8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .card { --card: #2a312d; --card-ink: #e7ece8; } }
+  .card .head { display: grid; grid-template-columns: var(--spine) auto 1fr auto; column-gap: var(--pad); align-items: center; }
+  .card .initials { justify-self: end; font-family: var(--display); font-weight: 800; font-size: 5.2rem; line-height: .8; letter-spacing: -.03em; }
+  .card .twoline { font: 700 1.55rem/1.05 var(--label); }
+  .card .roundel { width: 4.4rem; height: 4.4rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; }
+  .card .roundel svg { width: 62%; fill: currentColor; }
+  .card table { margin: 1.6rem 0 0 calc(var(--spine) + var(--pad)); border-collapse: collapse; font-family: var(--label); font-size: .98rem; min-width: min(40rem, 100%); }
+  .card caption { text-align: left; font-weight: 700; font-size: 1.05rem; letter-spacing: .04em; padding-bottom: .3rem; }
+  .card th { text-align: left; font-size: .75rem; letter-spacing: .06em; padding: .2rem 1.6rem .2rem 0; border-bottom: 1px solid currentColor; }
+  .card td { padding: .18rem 1.6rem .18rem 0; }
+  .card td:first-child { white-space: nowrap; }
+
+  /* E · Compact kraft band */
+  .compact { display: grid; grid-template-columns: var(--spine) 1fr; }
+  .compact .spine { grid-template-rows: 1.4fr 1fr 1fr 1fr; min-height: 15rem; }
+  .compact .board { justify-content: flex-end; gap: 0; }
+  .compact .kick { font: 700 .95rem/1 var(--label); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .5rem; }
+  .compact h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2.4rem, 5.5vw, 3.8rem); line-height: .95; color: var(--name); }
+  .compact .line { display: flex; flex-wrap: wrap; gap: .25rem 1.3rem; margin: .8rem 0 0; font-family: var(--label); font-size: .98rem; }
+  .compact .line b { font-weight: 700; }
+
+  @media (max-width: 760px) {
+    .lib .top { grid-template-columns: auto 1fr; } .lib .fileno { display: none; } .lib .block { justify-self: start; width: 3.4rem; height: 3.4rem; }
+    .lib .main, .card table { margin-left: 0; } .lib, .card, .zil .inner { padding-left: 1rem; padding-right: 1rem; } .lib .tabs { display: none; }
+    .zil .inner { grid-template-columns: 1fr; } .zil .logo, .zil .title { grid-column: 1; } .zil .floor { padding-left: 1rem; }
+    .card .head { grid-template-columns: auto 1fr; row-gap: .8rem; } .card .head > :nth-child(1) { display: none; } .card .roundel { display: none; } .card .initials { justify-self: start; font-size: 3.6rem; }
+    .after { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- A ───────────────────────────────────────────── -->
+<section class="variant">
+  <div class="vlabel">A · Current <span>IBM collator cover: kraft board, striped spine, contents block</span></div>
+  <header class="cover">
+    <div class="spine" aria-hidden="true"><div class="mark-band">{{ mark }}</div>{% for _ in range(6) %}<div></div>{% endfor %}</div>
+    <div class="board">
+      <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+      <div class="cover-foot">
+        <div class="cover-title">
+          <p class="kicker">Reference Manual</p>
+          <h1>{{ b.name }}</h1>
+          <p class="role">{{ b.label }} <span>{{ b.headline }}</span></p>
+          <p class="contact"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+        </div>
+        <nav class="contents"><p class="label">Contents</p><ol>{% for s in sections[:4] %}<li><a href="#"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}</ol></nav>
+      </div>
+    </div>
+  </header>
+  <div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
+
+<!-- B ───────────────────────────────────────────── -->
+<section class="variant">
+  <div class="vlabel">B · Library page <span>System/360 Systems Reference Library title page: no cover at all, grey block, abstract, thumb tabs</span></div>
+  <header class="lib">
+    <div class="top">
+      <span class="block">{{ mark }}</span>
+      <span class="series">Curriculum Vitae</span>
+      <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+    </div>
+    <div class="grid main">
+      <span></span>
+      <div>
+        <h1>{{ b.name }}</h1>
+        <p class="abstract"><b>{{ b.label }}: {{ b.headline[0] | lower }}{{ b.headline[1:] }}.</b> {{ b.summary[0].split('. ', 1)[1] }}</p>
+        <p class="contact label"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+      </div>
+    </div>
+    <div class="tabs" aria-hidden="true">{% for _ in range(6) %}<i></i>{% endfor %}</div>
+  </header>
+  <div class="grid after" style="border-top:1px solid var(--rule)"><span></span><p>Page content continues here.</p></div>
+</section>
+
+<!-- C ───────────────────────────────────────────── -->
+<section class="variant">
+  <div class="vlabel">C · Technical manual <span>Zilog Z80 cover: paper, logo top right, centred title, stepped tiles into a dark floor</span></div>
+  <header class="zil">
+    <div class="inner">
+      <div class="logo">{{ mark }}</div>
+      <div class="title">
+        <h1>{{ b.name }}</h1>
+        <p class="sub">{{ b.label }} · Curriculum Vitae</p>
+      </div>
+    </div>
+    <div class="steps" aria-hidden="true">{% for i in range(60) %}<div class="tile" {% if i % 2 == 1 and i > 9 %}style="visibility:hidden"{% endif %}></div>{% endfor %}</div>
+    <div class="floor"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</div>
+  </header>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
+
+<!-- D ───────────────────────────────────────────── -->
+<section class="variant">
+  <div class="vlabel">D · Reference card <span>System/360 reference data card: heavy initials, two-line title, a quick-reference table</span></div>
+  <header class="card">
+    <div class="head">
+      <span class="initials">MD</span>
+      <span class="twoline">{{ b.name }}<br>Reference Data</span>
+      <span></span>
+      <span class="roundel">{{ mark }}</span>
+    </div>
+    <table>
+      <caption>QUICK REFERENCE</caption>
+      <thead><tr><th>FIELD</th><th>VALUE</th></tr></thead>
+      <tbody>
+        <tr><td>Role</td><td>{{ b.label }}</td></tr>
+        <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
+        <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
+        <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+        {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </header>
+  <div class="grid after" style="border-top:1px solid var(--rule)"><span></span><p>Page content continues here.</p></div>
+</section>
+
+<!-- E ───────────────────────────────────────────── -->
+<section class="variant">
+  <div class="vlabel">E · Compact cover <span>Same kraft and spine at about a third of the height: name, role and contact in one band</span></div>
+  <header class="compact">
+    <div class="spine" aria-hidden="true"><div class="mark-band">{{ mark }}</div><div></div><div></div><div></div></div>
+    <div class="board">
+      <p class="kick">Reference Manual · File No. {{ site.file_no }}</p>
+      <h1>{{ b.name }}</h1>
+      <p class="line"><b>{{ b.label }}</b><span>{{ b.headline }}</span></p>
+      <p class="line"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+    </div>
+  </header>
+  <div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
+
+</body>
+</html>
