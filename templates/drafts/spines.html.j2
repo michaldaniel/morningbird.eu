@@ -51,10 +51,25 @@
   .j .bar:nth-child(even) .tile { --ink: var(--blue); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
   .j .bar:nth-child(odd) .tile { --ink: var(--sky); --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
   .bars svg { top: 1.4rem !important; }
+
+  /* K-M: one column of squares; the monogram is the first, distinct square; then white and blue alternate */
+  .col .stack { right: auto; width: calc(var(--sq) + .8rem); display: grid; grid-auto-rows: var(--sq); grid-template-columns: var(--sq); gap: .4rem; padding: .4rem; --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
+  .col.spine > svg { display: none; }
+  .col .logo { display: grid; place-items: center; background: var(--cover-ink); }
+  .col .logo svg { position: static; transform: none; width: 74%; fill: var(--kraft); }
+  .col .tile:nth-child(even) { --ink: var(--sky); }
+  .col .tile:nth-child(odd) { --ink: var(--spine-white); }
+  .col .tile { --cut: var(--kraft); }
+  .col.dark-spine .tile { --cut: color-mix(in srgb, var(--kraft) 88%, #000); }
+  .col.board { background: var(--kraft); border-right: 0; }
+  .col .sq { background: var(--sky); } .col .sq:nth-child(odd) { background: var(--spine-white); }
 </style>
 </head>
 <body>
 {% call cover("", "F · Current", "binding strip of plain sky and board stripes") %}{% endcall %}
+{% call cover("tiled col board", "K · Square column, striped", "continuous kraft; monogram square first, then striped squares alternating white and blue") %}<div class="stack"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(16) %}<div class="tile"></div>{% endfor %}</div>{% endcall %}
+{% call cover("tiled col dark-spine", "L · Square column, striped, darker spine", "as K, but the darker spine board is kept") %}<div class="stack"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(16) %}<div class="tile"></div>{% endfor %}</div>{% endcall %}
+{% call cover("tiled col board", "M · Square column, solid", "continuous kraft; monogram square first, then plain squares alternating white and blue") %}<div class="stack"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(16) %}<div class="sq"></div>{% endfor %}</div>{% endcall %}
 {% call cover("tiled h", "H · Tile column", "the binding strip becomes one column of monogram tiles, sky bands on the spine board") %}<div class="stack">{% for _ in range(30) %}<div class="tile"></div>{% endfor %}</div>{% endcall %}
 {% call cover("tiled bars i", "I · Tile bars, sky and board", "the old IBM stripes rebuilt from tiles: sky bars alternate with board-white bars") %}<div class="stack">{% for _ in range(7) %}<div class="bar">{% for _ in range(14) %}<div class="tile"></div>{% endfor %}</div>{% endfor %}</div>{% endcall %}
 {% call cover("tiled bars j", "J · Tile bars, two blues", "same bars in the two blue inks: deep blue alternates with sky") %}<div class="stack">{% for _ in range(7) %}<div class="bar">{% for _ in range(14) %}<div class="tile"></div>{% endfor %}</div>{% endfor %}</div>{% endcall %}
