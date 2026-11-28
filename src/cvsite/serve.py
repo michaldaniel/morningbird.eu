@@ -3,6 +3,7 @@
     uv run serve            # http://127.0.0.1:8000
 """
 import argparse
+import errno
 import functools
 import http.server
 import threading
@@ -33,7 +34,13 @@ def main() -> None:
 
     threading.Thread(target=rebuild_on_change, daemon=True).start()
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(out))
-    with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+    try:
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+    except OSError as error:
+        if error.errno != errno.EADDRINUSE:
+            raise
+        raise SystemExit(f"Port {args.port} is already in use. Try: uv run serve --port {args.port + 1}")
+    with server:
         print(f"serving http://127.0.0.1:{args.port}")
         server.serve_forever()
 
