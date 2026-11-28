@@ -85,10 +85,12 @@ a:hover { color: var(--blue); }
 .cover { display: grid; grid-template-columns: var(--spine) 1fr; min-height: min(66vh, 36rem); background: var(--kraft); }
 /* Spine: one column of squares down the left edge. The monogram is the first square, drawn edge to
    edge so its 60° bands line up with the tiles below; then white and blue tiles alternate. */
-.spine { position: relative; background: var(--kraft); overflow: hidden; }
-.column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-auto-rows: var(--sq); gap: .4rem; padding: .4rem; overflow: hidden; --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
-.column .logo { display: grid; place-items: center; }
-.column .logo svg { width: 100%; height: auto; fill: var(--cover-ink); }
+.spine { position: relative; background: var(--kraft); }
+/* clip-path trims the column top and bottom but lets the monogram's full stop hang out to the right */
+.column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-auto-rows: var(--sq); gap: .4rem; padding: .4rem; clip-path: inset(0 -40rem 0 0); --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
+.column .logo { position: relative; z-index: 1; display: flex; align-items: center; }
+/* the M's bands span the square; the full stop (the last ~16% of the drawing) overhangs the column */
+.column .logo svg { flex: none; width: 119.5%; height: auto; fill: var(--cover-ink); }
 .column .tile { --cut: var(--kraft); }
 .column .tile:nth-child(even) { --ink: var(--sky); }
 .column .tile:nth-child(odd) { --ink: var(--spine-white); }
