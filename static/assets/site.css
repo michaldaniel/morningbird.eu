@@ -120,7 +120,7 @@ a:hover { color: var(--blue); }
 
 /* ── Stripe tiles: the monogram's bands ─────────────────── */
 .tiles { --t: clamp(2.2rem, 5vw, 3.4rem); display: grid; grid-auto-flow: column; grid-auto-columns: var(--t); grid-template-rows: var(--t); gap: .45rem; padding: .45rem 0; overflow: hidden; }
-.tiles.thin { --t: clamp(1.1rem, 2vw, 1.5rem); gap: .3rem; padding: .3rem 0 0; }
+.tiles.thin { --t: clamp(2rem, 3.6vw, 2.8rem); gap: .4rem; padding: .4rem 0 0; }  /* big enough to read as tiles, not a Greek-key border */
 .tile { aspect-ratio: 1; background: linear-gradient(60deg, var(--blue) 0 29%, var(--paper) 29% 41%, var(--blue) 41% 70%, var(--paper) 70% 82%, var(--blue) 82%); }
 
 /* ── Pages ──────────────────────────────────────────────── */
