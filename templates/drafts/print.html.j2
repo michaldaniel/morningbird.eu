@@ -1,0 +1,15 @@
+{% extends "index.html.j2" %}
+{# Draft: the real page with print effects: hand-set tiles, a slightly askew monogram, a registration mark. #}
+{% block head %}
+<meta name="robots" content="noindex">
+<style>
+  .column .logo svg { transform: rotate(-.7deg) translate(.5px, .5px); }
+  .column .tile:nth-child(3n) { transform: rotate(.45deg) translate(.6px, -.3px); }
+  .column .tile:nth-child(3n+1) { transform: rotate(-.35deg) translate(-.4px, .4px); }
+  .column .tile:nth-child(5n+2) { transform: rotate(.7deg) translate(.3px, .6px); }
+  .column .tile:nth-child(7n) { transform: rotate(-.6deg) translate(.8px, 0); }
+  .fileno::before { content: ""; display: inline-block; width: .95rem; height: .95rem; margin-right: .5rem; vertical-align: -.15rem; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='4.2' fill='none' stroke='black' stroke-width='1.1'/><path d='M8 0v16M0 8h16' stroke='black' stroke-width='1.1'/></svg>") center / contain no-repeat;
+            mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='4.2' fill='none' stroke='black' stroke-width='1.1'/><path d='M8 0v16M0 8h16' stroke='black' stroke-width='1.1'/></svg>") center / contain no-repeat; }
+</style>
+{% endblock %}
