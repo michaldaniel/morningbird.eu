@@ -5,33 +5,36 @@
 
 {% block cover %}
 <header class="cover">
-  <div class="spine" aria-hidden="true">
-    <div class="mark-band">{% include "_mark.svg.j2" %}</div>
-    {% for _ in range(6) %}<div></div>{% endfor %}
-  </div>
+  <div class="spine" aria-hidden="true">{% include "_mark.svg.j2" %}</div>
   <div class="board">
     <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
     <div class="cover-foot">
       <div class="cover-title">
-        <p class="kicker">Reference Manual</p>
+        <p class="twoline">Reference Manual<br>{{ b.label }}</p>
         <h1>{{ b.name }}</h1>
-        <p class="role">{{ b.label }} <span>{{ b.headline }}</span></p>
-        <p class="contact">
-          <span>{{ b.location.city }}, {{ b.location.country }}</span>
-          <a href="mailto:{{ b.email }}">{{ b.email }}</a>
-          {% for p in b.profiles %}<a href="{{ p.url }}" rel="me">{{ p.url | host }}</a>{% endfor %}
-        </p>
       </div>
+      <table class="quickref">
+        <caption>Quick reference</caption>
+        <thead><tr><th scope="col">Field</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Focus</th><td>{{ b.headline }}</td></tr>
+          <tr><th scope="row">Location</th><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
+          <tr><th scope="row">Mail</th><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+          {% for p in b.profiles %}<tr><th scope="row">{{ p.network }}</th><td><a href="{{ p.url }}" rel="me">{{ p.url | host }}</a></td></tr>{% endfor %}
+        </tbody>
+      </table>
       <nav class="contents" aria-label="Contents">
-        <p class="label">Contents</p>
-        <ol>
-          {% for s in sections[:4] %}<li><a href="#{{ s.id }}"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}
-        </ol>
+        <table class="quickref">
+          <caption>Contents</caption>
+          <thead><tr><th scope="col">No.</th><th scope="col">Section</th></tr></thead>
+          <tbody>
+            {% for s in sections[:4] %}<tr><th scope="row">{{ s.num }}</th><td><a href="#{{ s.id }}">{{ s.title }}</a></td></tr>{% endfor %}
+          </tbody>
+        </table>
       </nav>
     </div>
   </div>
 </header>
-<div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
 {% endblock %}
 
 {% block thumbs %}
