@@ -1,4 +1,4 @@
-"""Build, serve dist/ on localhost, and rebuild when templates, styles or content change.
+"""Build into .preview/, serve it on localhost, and rebuild when templates, styles or content change.
 
     uv run serve            # http://127.0.0.1:8000
 """
@@ -20,7 +20,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
-    out = ROOT / "dist"
+    out = ROOT / ".preview"   # its own folder: `uv run build` (dist/) never pulls the rug from a running preview
     build(args.content, out, drafts=True)
     folder = content.content_dir(args.content)
 

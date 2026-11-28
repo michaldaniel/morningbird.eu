@@ -8,3 +8,6 @@ cv.private.yaml
 .claude/
 .dist.building/
 .dist.old/
+.preview/
+..preview.building/
+..preview.old/
