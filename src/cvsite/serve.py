@@ -6,11 +6,13 @@ import argparse
 import errno
 import functools
 import http.server
+import importlib
 import threading
+import traceback
 
 from watchfiles import watch
 
-from . import content
+from . import build as builder, content
 from .build import ROOT, build
 
 
@@ -27,10 +29,17 @@ def main() -> None:
     def rebuild_on_change():
         for changes in watch(ROOT / "templates", ROOT / "static", ROOT / "src", ROOT / "site.toml", folder):
             try:
-                build(args.content, out, drafts=True)
+                # Pick up edits to the build code itself, not only templates and content.
+                if any("/src/" in path for _, path in changes):
+                    importlib.reload(content)
+                    importlib.reload(builder)
+                builder.build(args.content, out, drafts=True)
                 print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})")
-            except SystemExit as error:   # keep serving after a failed build
+            except SystemExit as error:   # the private-data guard and missing content exit this way
                 print(f"build failed: {error}")
+            except Exception:             # any other error: report it and keep watching
+                print("build failed:")
+                traceback.print_exc()
 
     threading.Thread(target=rebuild_on_change, daemon=True).start()
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(out))

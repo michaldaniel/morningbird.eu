@@ -38,7 +38,7 @@
   --label: "News Cycle", "News Gothic MT", "Arial Narrow", sans-serif;
   --text: "IBM Plex Serif", Charter, Georgia, serif;
 
-  --measure: 64ch;
+  --measure: 38.5rem;        /* ≈64 characters of body text; rem, not ch, so smaller-type rows (running head, footer) match */
   --spine: clamp(7rem, 19vw, 16rem);   /* one grid: spine width = margin column */
   --pad: clamp(1.25rem, 3.5vw, 3rem);
 }
@@ -148,6 +148,16 @@ ul.items li { position: relative; padding-left: 1.3rem; margin-bottom: .35rem; }
 ul.items li::before { content: ""; position: absolute; left: 0; top: .62em; width: .5rem; height: .5rem; background: var(--blue); }
 .rev { position: relative; }
 .rev::after { content: ""; position: absolute; left: -1.5rem; top: .25rem; bottom: .3rem; width: 4px; background: var(--blue); }
+
+/* Justified like print, with hyphenation so word gaps stay even. Product names never hyphenate (.nh,
+   added by the build's `prose` filter). Phones keep ragged-right: a narrow column justifies badly. */
+@media (min-width: 761px) {
+  .body p, .body li, .feat p {
+    text-align: justify; hyphens: auto; -webkit-hyphens: auto;
+    hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
+  }
+}
+.nh { hyphens: none; -webkit-hyphens: none; }
 
 /* What I bring: a manual's features page */
 .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2rem; padding-bottom: .6rem; }

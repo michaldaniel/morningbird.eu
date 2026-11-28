@@ -12,11 +12,25 @@ import tomllib
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from markupsafe import Markup, escape
 from markdown_it import MarkdownIt
 
 from . import content
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Words with an inner capital (dispoGas, TenneT, PostgreSQL, DigitalOcean) are names: never hyphenate them.
+NAMES = re.compile(r"\b\w*[a-z][A-Z]\w*\b")
+
+
+def protect_names(html: str) -> str:
+    """Wrap product names in already-escaped HTML text (outside tags) in <span class="nh">."""
+    return re.sub(r">([^<]+)<", lambda m: ">" + NAMES.sub(lambda n: f'<span class="nh">{n.group(0)}</span>', m.group(1)) + "<",
+                  f">{html}<")[1:-1]
+
+
+def prose(text) -> Markup:
+    return Markup(protect_names(str(escape(text))))
 
 # Section order, numbering and labels: shared by the cover contents, the thumb tabs and the pages.
 SECTIONS = [
@@ -37,6 +51,7 @@ def environment() -> Environment:
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), undefined=StrictUndefined,
                       trim_blocks=True, lstrip_blocks=True, autoescape=True)
     env.filters["month"] = content.month
+    env.filters["prose"] = prose
     env.filters["host"] = lambda url: re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
     return env
 
@@ -49,7 +64,8 @@ def privacy_html(folder: Path) -> str:
     text = (folder / "copy" / "privacy.md").read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)          # drop editor notes
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)    # the page template sets the title
-    return MarkdownIt("commonmark", {"typographer": True}).enable("replacements").enable("smartquotes").render(text)
+    html = MarkdownIt("commonmark", {"typographer": True}).enable("replacements").enable("smartquotes").render(text)
+    return protect_names(html)
 
 
 def check_no_private_data(out: Path, folder: Path) -> None:
