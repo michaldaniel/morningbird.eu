@@ -115,7 +115,7 @@ def check_no_private_data(out: Path, folder: Path) -> None:
 
 
 def build(content_path: str | None = None, out: Path | None = None, today: dt.date | None = None,
-          drafts: bool = False, require_private: bool = False) -> Path:
+          drafts: bool = False, require_private: bool = False, analytics: bool = True) -> Path:
     folder = content.content_dir(content_path)
     out = (out or ROOT / "dist").resolve()
     if out.exists() and any(out.iterdir()) and not (out / MARKER).exists():
@@ -139,11 +139,14 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
     common = {
         "cv": cv,
         "site": site,
+        "analytics": analytics,   # local previews don't report to the real Matomo
         "sections": [{"id": sid, "num": f"{i}.0", "n": i, "title": title} for i, (sid, title) in enumerate(SECTIONS, 1)],
         "rev": today.strftime("%Y-%m"),
         "rev_label": f"{content.MONTHS[today.month - 1]} {today.year}",
         "css_v": asset_version(ROOT / "static" / "assets" / "site.css"),
         "js_v": asset_version(ROOT / "static" / "assets" / "site.js"),
+        "theme_v": asset_version(ROOT / "static" / "assets" / "theme.js"),
+        "analytics_v": asset_version(ROOT / "static" / "assets" / "analytics.js"),
     }
     pages = {
         "index.html": ("index.html.j2", {"canonical": site["url"] + "/"}),

@@ -23,7 +23,7 @@ def main() -> None:
     args = parser.parse_args()
 
     out = ROOT / ".preview"   # its own folder: `uv run build` (dist/) never pulls the rug from a running preview
-    build(args.content, out, drafts=True)
+    build(args.content, out, drafts=True, analytics=False)
     folder = content.content_dir(args.content)
 
     def rebuild_on_change():
@@ -33,7 +33,7 @@ def main() -> None:
                 if any("/src/" in path for _, path in changes):
                     importlib.reload(content)
                     importlib.reload(builder)
-                builder.build(args.content, out, drafts=True)
+                builder.build(args.content, out, drafts=True, analytics=False)
                 print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})")
             except SystemExit as error:   # the private-data guard and missing content exit this way
                 print(f"build failed: {error}")

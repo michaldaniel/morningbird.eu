@@ -18,8 +18,7 @@
 <link rel="preload" href="/assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={{ css_v }}">
 {% block head %}{% endblock %}
-{# Apply a saved theme choice before first paint; with none saved the system setting rules. #}
-<script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+<script src="/assets/theme.js?v={{ theme_v }}"></script>{# tiny and blocking on purpose: sets the theme before first paint #}
 </head>
 <body class="{% block body_class %}{% endblock %}">
 <a class="skip" href="#main">Skip to content</a>
@@ -43,6 +42,6 @@
   </div>
 </footer>
 <script src="/assets/site.js?v={{ js_v }}" defer></script>
-{% include "_analytics.html.j2" %}
+{% if analytics %}{% include "_analytics.html.j2" %}{% endif %}
 </body>
 </html>
