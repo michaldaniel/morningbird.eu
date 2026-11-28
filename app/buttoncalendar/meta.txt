@@ -1,9 +1,0 @@
-[English]
-
-Description:
-
-Visually track a new year's resolutions progress on a button calendar 📅.
-
-Long description:
-
-Simple application to visually track a new year's resolutions progress on a button calendar by marking successful days of implementing new habits.
