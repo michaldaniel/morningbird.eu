@@ -1,0 +1,11 @@
+{% extends "_base.html.j2" %}
+{% block title %}Privacy · {{ cv.basics.name }}{% endblock %}
+{% block description %}How michaldaniel.eu handles visitor data: cookieless self-hosted analytics, short-lived server logs.{% endblock %}
+{% block cover %}{% with kicker="Appendix A", heading="Privacy notice" %}{% include "_band.html.j2" %}{% endwith %}{% endblock %}
+{% block main %}
+<div class="pagehead grid"><span class="l"></span><span class="r"><span>Appendix A</span><span>Rev. {{ rev_label }}</span></span></div>
+<section class="section grid prose" aria-labelledby="h-privacy">
+  <h1 class="side" id="h-privacy"><span class="num">A.0</span>Privacy</h1>
+  <div class="body">{{ body | safe }}</div>
+</section>
+{% endblock %}

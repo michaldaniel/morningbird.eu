@@ -1,0 +1,42 @@
+"""Build, serve dist/ on localhost, and rebuild when templates, styles or content change.
+
+    uv run serve            # http://127.0.0.1:8000
+"""
+import argparse
+import functools
+import http.server
+import threading
+
+from watchfiles import watch
+
+from . import content
+from .build import ROOT, build
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Serve the site locally with rebuilds.")
+    parser.add_argument("--content", help="CV content folder (default ~/Personal/CV or $CV_CONTENT)")
+    parser.add_argument("--port", type=int, default=8000)
+    args = parser.parse_args()
+
+    out = ROOT / "dist"
+    build(args.content, out)
+    folder = content.content_dir(args.content)
+
+    def rebuild_on_change():
+        for changes in watch(ROOT / "templates", ROOT / "static", ROOT / "src", ROOT / "site.toml", folder):
+            try:
+                build(args.content, out)
+                print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})")
+            except SystemExit as error:   # keep serving after a failed build
+                print(f"build failed: {error}")
+
+    threading.Thread(target=rebuild_on_change, daemon=True).start()
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(out))
+    with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        print(f"serving http://127.0.0.1:{args.port}")
+        server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

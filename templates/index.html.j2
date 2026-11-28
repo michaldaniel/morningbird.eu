@@ -1,0 +1,117 @@
+{% extends "_base.html.j2" %}
+{% set b = cv.basics %}
+{% macro side(sid) %}{% set s = sections | selectattr("id", "equalto", sid) | first %}<h2 class="side" id="h-{{ sid }}"><span class="num">{{ s.num }}</span>{{ s.title }}</h2>{% endmacro %}
+{% macro sec(sid) %}{{ (sections | selectattr("id", "equalto", sid) | first).n }}{% endmacro %}
+
+{% block cover %}
+<header class="cover">
+  <div class="spine" aria-hidden="true">
+    <div class="mark-band">{% include "_mark.svg.j2" %}</div>
+    {% for _ in range(6) %}<div></div>{% endfor %}
+  </div>
+  <div class="board">
+    <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+    <div class="cover-foot">
+      <div class="cover-title">
+        <p class="kicker">Reference Manual</p>
+        <h1>{{ b.name }}</h1>
+        <p class="role">{{ b.label }} <span>{{ b.headline }}</span></p>
+        <p class="contact">
+          <span>{{ b.location.city }}, {{ b.location.country }}</span>
+          <a href="mailto:{{ b.email }}">{{ b.email }}</a>
+          {% for p in b.profiles %}<a href="{{ p.url }}" rel="me">{{ p.url | host }}</a>{% endfor %}
+        </p>
+      </div>
+      <nav class="contents" aria-label="Contents">
+        <p class="label">Contents</p>
+        <ol>
+          {% for s in sections[:4] %}<li><a href="#{{ s.id }}"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}
+        </ol>
+      </nav>
+    </div>
+  </div>
+</header>
+<div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
+{% endblock %}
+
+{% block thumbs %}
+<nav class="thumbs" aria-label="Sections">
+  {% for s in sections %}<a href="#{{ s.id }}" aria-label="{{ s.num }} {{ s.title }}"><span class="n">{{ s.n }}</span><span class="t">{{ s.title }}</span></a>{% endfor %}
+</nav>
+{% endblock %}
+
+{% block main %}
+<div class="pagehead grid"><span class="l"></span><span class="r"><span>Curriculum Vitae</span><span>Rev. {{ rev_label }}</span></span></div>
+
+<section class="section grid" id="summary" aria-labelledby="h-summary">
+  {{ side("summary") }}
+  <div class="body">
+    {% for paragraph in b.summary %}<p>{{ paragraph }}</p>{% endfor %}
+  </div>
+</section>
+
+<section class="section grid" id="strengths" aria-labelledby="h-strengths">
+  {{ side("strengths") }}
+  <div class="body">
+    <div class="features">
+      {% for s in cv.strengths["items"] %}
+      <div class="feat"><span class="num">{{ sec("strengths") }}.{{ loop.index }}</span><h3>{{ s.name }}</h3><p>{{ s.text }}</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="experience" aria-labelledby="h-experience">
+  {% for job in cv.work %}
+  <article class="job grid">
+    {% if loop.first %}{{ side("experience") }}{% endif %}
+    <aside class="notes">
+      <p class="jobnote"><span class="num">{{ sec("experience") }}.{{ loop.index }}</span><b>{{ job.name }}</b><span>{{ job.startDate | month }} – {{ job.endDate | default(none) | month }}</span><span class="muted">{{ job.location }}</span></p>
+    </aside>
+    <div class="body{% if not job.get('endDate') %} rev{% endif %}">
+      <h3>{{ job.position }}</h3>
+      {% if job.summary is defined %}<p>{{ job.summary }}</p>{% endif %}
+      <ul class="items">
+        {% for h in job.highlights %}<li>{{ h }}</li>{% endfor %}
+      </ul>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="section grid" id="project" aria-labelledby="h-project">
+  {{ side("project") }}
+  <div class="body">
+    {% for p in cv.projects %}
+    <h3>{{ p.name }}</h3>
+    <p>{{ p.description }}</p>
+    <p class="label link"><a href="{{ p.url }}">{{ p.url | host }}</a></p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section grid" id="skills" aria-labelledby="h-skills">
+  {{ side("skills") }}
+  <div class="body">
+    <dl class="skills">
+      {% for s in cv.skills %}
+      <div><dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") }}</dd></div>
+      {% endfor %}
+    </dl>
+  </div>
+</section>
+
+<section class="section grid" id="education" aria-labelledby="h-education">
+  {{ side("education") }}
+  <div class="body">
+    <dl class="skills">
+      {% for e in cv.education %}
+      <div><dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd></div>
+      {% endfor %}
+      <div><dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+    </dl>
+  </div>
+</section>
+{% endblock %}

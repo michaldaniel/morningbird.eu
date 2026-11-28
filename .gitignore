@@ -1,0 +1,8 @@
+dist/
+.venv/
+__pycache__/
+.DS_Store
+# CV content never lives here; this guards against copying it in by accident
+cv.yaml
+cv.private.yaml
+.claude/

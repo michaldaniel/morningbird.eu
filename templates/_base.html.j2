@@ -1,0 +1,46 @@
+{% set b = cv.basics %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ b.name }} · {{ b.label }}{% endblock %}</title>
+<meta name="description" content="{% block description %}{{ b.name }}, {{ b.label | lower }}: {{ b.headline | lower }}. Curriculum vitae.{% endblock %}">
+{% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ b.name }} · {{ b.label }}">
+<meta property="og:description" content="{{ b.headline }}">
+{% if canonical %}<meta property="og:url" content="{{ canonical }}">{% endif %}
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/rokkitt-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v={{ css_v }}">
+{# Apply a saved theme choice before first paint; with none saved the system setting rules. #}
+<script>try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip" href="#main">Skip to content</a>
+{% block cover %}{% endblock %}
+{% block thumbs %}{% endblock %}
+<main id="main" class="sheet">
+{% block main %}{% endblock %}
+</main>
+<footer class="backcover">
+  <div class="tiles" aria-hidden="true">{% for _ in range(60) %}<div class="tile"></div>{% endfor %}</div>
+  <div class="inner grid">
+    <span class="backmark">{% include "_mark.svg.j2" %}</span>
+    <div class="r">
+      <span>File No. {{ site.file_no }} · Rev. {{ rev }}</span>
+      <a href="/privacy/">Privacy</a>
+      <span class="theme" role="group" aria-label="Colour theme">
+        <button type="button" data-theme-choice="auto">auto</button><button type="button" data-theme-choice="light">light</button><button type="button" data-theme-choice="dark">dark</button>
+      </span>
+      <span>Printed in {{ site.city }}</span>
+    </div>
+  </div>
+</footer>
+<script src="/assets/site.js?v={{ js_v }}" defer></script>
+{% include "_analytics.html.j2" %}
+</body>
+</html>

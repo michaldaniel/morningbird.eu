@@ -1,0 +1,14 @@
+# Site settings that aren't CV content. The content itself lives outside this repo.
+
+url = "https://michaldaniel.eu"
+file_no = "CV-01"          # the manual's file number on the cover
+city = "Kraków"            # "Printed in …" on the back cover
+
+[analytics]                # self-hosted Matomo, cookieless (see templates/_analytics.html.j2)
+url = "https://analytics.morningbird.eu/"
+site_id = 2
+
+[deploy]
+host = "root@morningbird.eu"
+base = "/var/www/michaldaniel.eu"   # releases/<stamp>/ and the `current` symlink Apache serves
+keep = 5                            # releases kept on the server
