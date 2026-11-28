@@ -68,6 +68,34 @@
   .compact .line { display: flex; flex-wrap: wrap; gap: .25rem 1.3rem; margin: .8rem 0 0; font-family: var(--label); font-size: .98rem; }
   .compact .line b { font-weight: 700; }
 
+
+  /* F and G · current layout, stripes as accent, D's typography */
+  .typo .cover { min-height: min(66vh, 36rem); }
+  .typo .board { gap: 1.5rem; }
+  .typo .cover-foot { align-items: flex-end; }
+  .typo .twoline { margin: 0 0 .55rem; font: 700 1.05rem/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
+  .typo h1 { margin: 0 0 1.2rem; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8.2vw, 6.4rem); line-height: .86; letter-spacing: -.025em; color: var(--name); }
+  .typo table { border-collapse: collapse; font-family: var(--label); font-size: .96rem; min-width: min(34rem, 100%); }
+  .typo caption { text-align: left; font-weight: 700; font-size: .8rem; letter-spacing: .08em; padding-bottom: .25rem; }
+  .typo th { text-align: left; font-size: .72rem; letter-spacing: .07em; padding: .15rem 1.6rem .2rem 0; border-top: 2px solid var(--cover-ink); border-bottom: 1px solid var(--cover-ink); }
+  .typo td { padding: .16rem 1.6rem .16rem 0; border-bottom: 1px solid color-mix(in srgb, var(--cover-ink) 25%, transparent); }
+  .typo td:first-child { white-space: nowrap; font-weight: 700; }
+  .typo td a { text-decoration-color: currentColor; }
+
+  /* F: a narrow striped binding strip; the rest of the spine is board */
+  .spine-strip { position: relative; background: color-mix(in srgb, var(--kraft) 88%, #000); border-right: 1px solid color-mix(in srgb, var(--kraft) 70%, #000); }
+  .spine-strip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: clamp(1.1rem, 2.2vw, 1.8rem);
+    background: repeating-linear-gradient(to bottom, var(--sky) 0 2.6rem, var(--spine-white) 2.6rem 4rem); }
+  .spine-strip svg { position: absolute; left: 50%; top: 2.2rem; transform: translateX(-35%); width: min(46%, 6.5rem); fill: var(--mark); }
+
+  /* G: full spine, stripes as thin blue rules on board */
+  .spine-rules { position: relative; background: color-mix(in srgb, var(--kraft) 88%, #000);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 2.4rem, var(--sky) 2.4rem 2.85rem); border-right: 1px solid color-mix(in srgb, var(--kraft) 70%, #000); }
+  .spine-rules .plate { position: absolute; left: 50%; top: 1.6rem; transform: translateX(-50%); display: grid; place-items: center; width: min(62%, 8rem); aspect-ratio: 1.33; background: var(--sky); }
+  .spine-rules .plate svg { width: 76%; fill: var(--mark); }
+
+  @media (max-width: 760px) { .typo table caption { display: none; } .typo td { padding-right: .8rem; } }
+
   @media (max-width: 760px) {
     .lib .top { grid-template-columns: auto 1fr; } .lib .fileno { display: none; } .lib .block { justify-self: start; width: 3.4rem; height: 3.4rem; }
     .lib .main, .card table { margin-left: 0; } .lib, .card, .zil .inner { padding-left: 1rem; padding-right: 1rem; } .lib .tabs { display: none; }
@@ -78,6 +106,66 @@
 </style>
 </head>
 <body>
+
+<!-- F ───────────────────────────────────────────── -->
+<section class="variant typo">
+  <div class="vlabel">F · Current layout, binding strip <span>stripes shrink to a narrow strip at the edge; heavy slab name, two-line title, quick-reference table</span></div>
+  <header class="cover">
+    <div class="spine-strip" aria-hidden="true">{{ mark }}</div>
+    <div class="board">
+      <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+      <div class="cover-foot">
+        <div class="cover-title">
+          <p class="twoline">Reference Manual<br>{{ b.label }}</p>
+          <h1>{{ b.name }}</h1>
+          <table>
+            <caption>QUICK REFERENCE</caption>
+            <thead><tr><th>FIELD</th><th>VALUE</th></tr></thead>
+            <tbody>
+              <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
+              <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
+              <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+              {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <nav class="contents"><p class="label">Contents</p><ol>{% for s in sections[:4] %}<li><a href="#"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}</ol></nav>
+      </div>
+    </div>
+  </header>
+  <div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
+
+<!-- G ───────────────────────────────────────────── -->
+<section class="variant typo">
+  <div class="vlabel">G · Current layout, ruled spine <span>full spine kept, stripes become thin blue rules; monogram on a sky plate; same typography as F</span></div>
+  <header class="cover">
+    <div class="spine-rules" aria-hidden="true"><span class="plate">{{ mark }}</span></div>
+    <div class="board">
+      <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+      <div class="cover-foot">
+        <div class="cover-title">
+          <p class="twoline">Reference Manual<br>{{ b.label }}</p>
+          <h1>{{ b.name }}</h1>
+          <table>
+            <caption>QUICK REFERENCE</caption>
+            <thead><tr><th>FIELD</th><th>VALUE</th></tr></thead>
+            <tbody>
+              <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
+              <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
+              <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+              {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <nav class="contents"><p class="label">Contents</p><ol>{% for s in sections[:4] %}<li><a href="#"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}</ol></nav>
+      </div>
+    </div>
+  </header>
+  <div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>
+  <div class="grid after"><span></span><p>Page content continues here.</p></div>
+</section>
 
 <!-- A ───────────────────────────────────────────── -->
 <section class="variant">
