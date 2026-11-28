@@ -72,9 +72,11 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
     site = settings()
     cv = content.load(folder, private=False, today=today)
 
-    if out.exists():
-        shutil.rmtree(out)
-    shutil.copytree(ROOT / "static", out)
+    # Build next to the output and swap it in when complete, so a server never sees a half-built site.
+    work = out.parent / f".{out.name}.building"
+    if work.exists():
+        shutil.rmtree(work)
+    shutil.copytree(ROOT / "static", work)
 
     env = environment()
     common = {
@@ -92,18 +94,27 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "404.html": ("404.html.j2", {"canonical": None}),
     }
     for path, (template, extra) in pages.items():
-        target = out / path
+        target = work / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(env.get_template(template).render(**common, **extra), encoding="utf-8")
 
-    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
-    (out / "sitemap.xml").write_text(
+    (work / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
+    (work / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{site['url']}/</loc><lastmod>{today.isoformat()}</lastmod></url>\n"
         f"  <url><loc>{site['url']}/privacy/</loc><lastmod>{today.isoformat()}</lastmod></url>\n"
         "</urlset>\n", encoding="utf-8")
 
-    check_no_private_data(out, folder)
+    check_no_private_data(work, folder)
+    if out.exists():
+        old = out.parent / f".{out.name}.old"
+        if old.exists():
+            shutil.rmtree(old)
+        out.rename(old)
+        work.rename(out)
+        shutil.rmtree(old)
+    else:
+        work.rename(out)
     return out
 
 

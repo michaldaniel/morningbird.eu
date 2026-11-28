@@ -6,3 +6,5 @@ __pycache__/
 cv.yaml
 cv.private.yaml
 .claude/
+.dist.building/
+.dist.old/

@@ -25,11 +25,13 @@
   --rule: #26211d;
   --kraft: #b5865a;          /* cover board */
   --cover-ink: #26211d;      /* small print on kraft, 4.95:1 */
-  --name: #fbf7ef;           /* the name on kraft, large text */
-  --sky: #79c4e6;            /* one blue ink: the tint ... */
+  --name: #26211d;           /* kraft is printed in dark ink: name 4.95:1, like the small print */
+  --sky: #86b9d1;            /* one blue ink: the tint (duller, like ink on board) ... */
   --blue: #1c6690;           /* ... and full strength, same hue (5.5:1 on paper) */
   --kicker: var(--sky);
-  --spine-white: #fbfaf6;
+  --spine-white: #e9e5da;    /* board, not bright white */
+  --mark: #1c6690;           /* solid monogram in the deep blue */
+  --back: #26211d; --back-ink: #f2f0ea;
   --tab: #a7a59f;
   --grain-opacity: .08;
 
@@ -38,7 +40,7 @@
   --text: "IBM Plex Serif", Charter, Georgia, serif;
 
   --measure: 64ch;
-  --spine: clamp(9rem, 26vw, 22rem);   /* one grid: spine width = margin column */
+  --spine: clamp(7rem, 19vw, 16rem);   /* one grid: spine width = margin column */
   --pad: clamp(1.25rem, 3.5vw, 3rem);
 }
 @media (prefers-color-scheme: dark) {
@@ -48,6 +50,8 @@
     --kraft: #5b3c26; --cover-ink: #f3ece0; --name: #fbf7ef;
     --sky: #3f7f9c; --blue: #7cc4e4; --kicker: #6db3d3;
     --spine-white: #cfc9bd; --tab: #4a4640; --grain-opacity: .06;
+    --mark: #142630; --back: #0f0d0b; --back-ink: #ebe6dc;
+    --mark: #142630; --back: #0f0d0b; --back-ink: #ebe6dc;
   }
 }
 :root[data-theme="dark"] {
@@ -86,7 +90,7 @@ a:hover { color: var(--blue); }
 .spine .mark-band { position: relative; }
 /* placed absolutely so the mark never sizes the stripes */
 .spine .mark-band svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(58%, 8.5rem); max-height: 72%; height: auto; overflow: visible; }
-.spine .mark-band svg path, .spine .mark-band svg rect { fill: #fbfaf6; stroke: #1c4a63; stroke-width: .45; stroke-linejoin: miter; paint-order: stroke; }
+.spine .mark-band svg path, .spine .mark-band svg rect { fill: var(--mark); }
 .board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
 .fileno { align-self: flex-end; text-align: right; margin: 0; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
 .kicker { display: inline-block; font-family: var(--label); font-weight: 700; background: var(--kicker); color: #1d2a33; font-size: 1rem; padding: .05rem .55rem .1rem; margin: 0 0 .7rem; letter-spacing: .03em; }
@@ -95,7 +99,7 @@ a:hover { color: var(--blue); }
 .cover-title .role span { font-weight: 400; display: block; }
 .contact { margin: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; font-family: var(--label); font-size: .95rem; }
 .contact a, .contents a, .band a { text-decoration-color: currentColor; }
-.contact a:hover, .contents a:hover, .band a:hover { color: var(--name); }
+.contact a:hover, .contents a:hover, .band a:hover { color: inherit; text-decoration-thickness: 2px; }
 .cover-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; }
 .contents { flex: 0 0 auto; min-width: 11rem; font-family: var(--label); font-size: .9rem; border-top: 2px solid var(--cover-ink); padding-top: .4rem; }
 .contents .label { margin: 0 0 .3rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
@@ -108,7 +112,7 @@ a:hover { color: var(--blue); }
 .band { display: grid; grid-template-columns: var(--spine) 1fr; }
 .band-spine { display: grid; place-items: center; background: var(--sky); padding: 1.2rem; }
 .band-spine svg { width: min(5rem, 60%); }
-.band-spine svg path, .band-spine svg rect { fill: #fbfaf6; }
+.band-spine svg path, .band-spine svg rect { fill: var(--mark); }
 .band-board { background: var(--kraft); color: var(--cover-ink); padding: calc(var(--pad) * .8) var(--pad); }
 .band-board .kicker { margin-bottom: .5rem; }
 .band-title { margin: 0; font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; color: var(--name); }
@@ -184,7 +188,7 @@ dl.skills dd { margin: 0; }
 @media (min-width: 1180px) { .thumbs { display: flex; } }
 
 /* ── Back cover ─────────────────────────────────────────── */
-.backcover { background: var(--ink); color: var(--paper); margin-top: 1rem; }
+.backcover { background: var(--back); color: var(--back-ink); margin-top: 1rem; }
 .backcover .tiles { padding: 0 0 .45rem; background: var(--paper); }
 .backcover .inner { padding: 1.4rem var(--pad) 2rem 0; font-family: var(--label); font-size: .85rem; }
 .backcover .backmark { justify-self: end; align-self: center; width: 3.2rem; color: var(--sky); }
@@ -192,9 +196,9 @@ dl.skills dd { margin: 0; }
 .backcover .r { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.4rem; }
 .backcover a { text-decoration-color: var(--sky); }
 .backcover a:hover { color: var(--sky); }
-.theme { display: inline-flex; border: 1px solid color-mix(in srgb, var(--paper) 45%, transparent); }
+.theme { display: inline-flex; border: 1px solid color-mix(in srgb, var(--back-ink) 45%, transparent); }
 .theme button { font: inherit; background: none; color: inherit; border: 0; padding: .1rem .5rem; cursor: pointer; opacity: .7; }
-.theme button[aria-pressed="true"] { background: var(--paper); color: var(--ink); opacity: 1; }
+.theme button[aria-pressed="true"] { background: var(--back-ink); color: var(--back); opacity: 1; }
 
 /* ── Small screens ──────────────────────────────────────── */
 @media (max-width: 1000px) { .contents { display: none; } }
@@ -203,7 +207,6 @@ dl.skills dd { margin: 0; }
   .cover { min-height: auto; }
   .board { gap: 2.5rem; }
   .spine .mark-band svg { width: 70%; }
-  .spine .mark-band svg path, .spine .mark-band svg rect { stroke: none; }
   .band-spine { padding: .8rem; }
   .sheet { padding: 1.5rem 1rem 4rem; }
   .grid { grid-template-columns: minmax(0, 1fr); }
