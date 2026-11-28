@@ -1,5 +1,5 @@
 /* michaldaniel.eu: "Reference Manual"
-   An IBM reference manual cover (kraft board, striped spine) over plain manual pages.
+   An IBM reference manual cover (kraft board, a column of monogram tiles) over plain manual pages.
    One blue ink at two strengths, the old M. monogram as the source of every shape. */
 
 /* ── Fonts (self-hosted, SIL Open Font License) ─────────── */
@@ -82,12 +82,16 @@ a:hover { color: var(--blue); }
 .skip:focus { left: .5rem; }
 
 /* ── Cover ──────────────────────────────────────────────── */
-.cover { display: grid; grid-template-columns: var(--spine) 1fr; min-height: min(66vh, 36rem); }
-/* Spine: darker board with a narrow striped binding strip, the IBM stripes kept as an accent */
-.spine { position: relative; background: color-mix(in srgb, var(--kraft) 88%, #000); border-right: 1px solid color-mix(in srgb, var(--kraft) 70%, #000); }
-.spine::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: clamp(1.1rem, 2.2vw, 1.8rem);
-  background: repeating-linear-gradient(to bottom, var(--sky) 0 2.6rem, var(--spine-white) 2.6rem 4rem); }
-.spine svg { position: absolute; left: 50%; top: 2.2rem; transform: translateX(-35%); width: min(46%, 6.5rem); fill: var(--cover-ink); }  /* printed in the cover ink */
+.cover { display: grid; grid-template-columns: var(--spine) 1fr; min-height: min(66vh, 36rem); background: var(--kraft); }
+/* Spine: one column of squares down the left edge. The monogram is the first square, drawn edge to
+   edge so its 60° bands line up with the tiles below; then white and blue tiles alternate. */
+.spine { position: relative; background: var(--kraft); overflow: hidden; }
+.column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-auto-rows: var(--sq); gap: .4rem; padding: .4rem; overflow: hidden; --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
+.column .logo { display: grid; place-items: center; }
+.column .logo svg { width: 100%; height: auto; fill: var(--cover-ink); }
+.column .tile { --cut: var(--kraft); }
+.column .tile:nth-child(even) { --ink: var(--sky); }
+.column .tile:nth-child(odd) { --ink: var(--spine-white); }
 .board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
 .fileno { align-self: flex-end; text-align: right; margin: 0; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
 .twoline { margin: 0 0 .55rem; font: 700 1.05rem/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
@@ -108,9 +112,8 @@ a:hover { color: var(--blue); }
 .contents .quickref { min-width: 13rem; }
 
 /* Compact cover for inner pages: same spine, shorter board */
-.band { display: grid; grid-template-columns: var(--spine) 1fr; }
+.band { display: grid; grid-template-columns: var(--spine) 1fr; background: var(--kraft); }
 .band-spine { display: block; min-height: 9rem; }
-.band-spine svg { top: 1.4rem; width: min(40%, 4.6rem); }
 .band-board { background: var(--kraft); color: var(--cover-ink); padding: calc(var(--pad) * .8) var(--pad); }
 .band-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 5.5vw, 3.6rem); line-height: .9; letter-spacing: -.02em; color: var(--name); }
 .band-back { margin: .9rem 0 0; font-family: var(--label); font-size: .95rem; }
@@ -202,8 +205,7 @@ dl.skills dd { margin: 0; }
   :root { --spine: 4.2rem; }
   .cover { min-height: auto; }
   .board { gap: 2.5rem; }
-  .spine svg { left: 58%; top: 1.4rem; width: 52%; }
-  .spine::before { width: .9rem; }
+  .column { --sq: 2.6rem; padding: .4rem .3rem; }
   .quickref caption { display: none; }
   .quickref tbody th, .quickref td, .quickref thead th { padding-right: .8rem; }
   .sheet { padding: 1.5rem 1rem 4rem; }

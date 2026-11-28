@@ -5,7 +5,7 @@
 
 {% block cover %}
 <header class="cover">
-  <div class="spine" aria-hidden="true">{% include "_mark.svg.j2" %}</div>
+  <div class="spine" aria-hidden="true"><div class="column"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(14) %}<span class="tile"></span>{% endfor %}</div></div>
   <div class="board">
     <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
     <div class="cover-foot">

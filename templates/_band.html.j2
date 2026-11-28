@@ -1,6 +1,6 @@
 {# Compact cover for inner pages: spine strip with the monogram, kraft band with the page title. #}
 <header class="band">
-  <a class="spine band-spine" href="/" aria-label="{{ cv.basics.name }}: back to the CV">{% include "_mark.svg.j2" %}</a>
+  <a class="spine band-spine" href="/" aria-label="{{ cv.basics.name }}: back to the CV"><span class="column"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(6) %}<span class="tile"></span>{% endfor %}</span></a>
   <div class="band-board">
     <p class="twoline">{{ kicker }}</p>
     <p class="band-title">{{ heading }}</p>
