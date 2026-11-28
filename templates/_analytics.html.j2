@@ -1,12 +1,14 @@
-{# Self-hosted Matomo, cookieless: no cookies, nothing stored on the visitor's device, Do Not Track honoured.
+{# Self-hosted Matomo, cookieless: no cookies, nothing stored on the visitor's device.
+   Visitors with Do Not Track or Global Privacy Control switched on aren't tracked at all.
    Keep in line with copy/privacy.md in the content folder. #}
 <script>
-  var _paq = window._paq = window._paq || [];
-  _paq.push(["disableCookies"]);
-  _paq.push(["setDoNotTrack", true]);
-  _paq.push(["trackPageView"]);
-  _paq.push(["enableLinkTracking"]);
   (function () {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return;
+    var _paq = window._paq = window._paq || [];
+    _paq.push(["disableCookies"]);
+    _paq.push(["setDoNotTrack", true]);
+    _paq.push(["trackPageView"]);
+    _paq.push(["enableLinkTracking"]);
     var u = "{{ site.analytics.url }}";
     _paq.push(["setTrackerUrl", u + "matomo.php"]);
     _paq.push(["setSiteId", "{{ site.analytics.site_id }}"]);

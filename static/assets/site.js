@@ -19,30 +19,39 @@
   addEventListener("resize", snap);
   document.fonts?.ready.then(snap);
 
+  // Thumb tabs: only where they're shown (wide screens), and only if the page has the sections.
   const nav = document.querySelector(".thumbs");
   const cover = document.querySelector(".cover");
+  const wide = matchMedia("(min-width: 1180px)");
   if (nav && cover) {
     const tabs = [...nav.querySelectorAll("a")];
     const sections = tabs.map(a => document.querySelector(a.hash)).filter(Boolean);
+    let queued = false;
     const update = () => {
+      queued = false;
+      if (!wide.matches || !sections.length) return;
       nav.classList.toggle("shown", cover.getBoundingClientRect().bottom < innerHeight * 0.2);
       const line = innerHeight * 0.45;
       let current = sections[0];
       for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
       tabs.forEach(a => a.classList.toggle("on", a.hash === "#" + current.id));
     };
-    addEventListener("scroll", update, { passive: true });
-    addEventListener("resize", update);
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    wide.addEventListener?.("change", request);
     update();
   }
 
   // Theme: "auto" (the default) follows the system; light/dark are remembered on this device only.
   const root = document.documentElement;
+  const group = document.querySelector(".theme");
   const buttons = [...document.querySelectorAll("[data-theme-choice]")];
   const show = choice => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice)));
   let saved = "auto";
-  try { saved = localStorage.getItem("theme") || "auto"; } catch (e) {}
+  try { const v = localStorage.getItem("theme"); if (v === "light" || v === "dark") saved = v; } catch (e) {}
   show(saved);
+  if (group) group.hidden = false;   // the switch only works with JS, so it only appears with JS
   buttons.forEach(b => b.addEventListener("click", () => {
     const choice = b.dataset.themeChoice;
     if (choice === "auto") delete root.dataset.theme; else root.dataset.theme = choice;

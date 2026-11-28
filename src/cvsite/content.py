@@ -29,9 +29,11 @@ def merge(base, extra):
 
 
 def fill(node, values):
-    """Replace {placeholders} such as {years} in every string of the tree."""
+    """Replace {placeholders} such as {years} in every string of the tree. Other braces stay as written."""
     if isinstance(node, str):
-        return node.format(**values)
+        for key, value in values.items():
+            node = node.replace("{" + key + "}", str(value))
+        return node
     if isinstance(node, list):
         return [fill(item, values) for item in node]
     if isinstance(node, dict):
@@ -40,7 +42,8 @@ def fill(node, values):
 
 
 def years_since(start, today: dt.date) -> int:
-    year, month = (int(part) for part in str(start).split("-")[:2])
+    parts = str(start).split("-")
+    year, month = int(parts[0]), int(parts[1]) if len(parts) > 1 else 1
     return (today.year - year) - (today.month < month)
 
 
@@ -49,8 +52,8 @@ def load(folder: Path, private: bool = False, today: dt.date | None = None) -> d
     if private:
         cv = merge(cv, yaml.safe_load((folder / "cv.private.yaml").read_text(encoding="utf-8")))
     today = today or dt.date.today()
-    first_job = min(str(job["startDate"]) for job in cv["work"])
-    return fill(cv, {"years": years_since(first_job, today)})
+    starts = [str(job["startDate"]) for job in cv.get("work", []) if job.get("startDate")]
+    return fill(cv, {"years": years_since(min(starts), today) if starts else 0})
 
 
 def private_values(folder: Path) -> list[str]:

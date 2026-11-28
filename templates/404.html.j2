@@ -1,12 +1,13 @@
 {% extends "_base.html.j2" %}
 {% block title %}Page not found · {{ cv.basics.name }}{% endblock %}
+{% block description %}This page doesn't exist. The CV is at the home page.{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
 {% block cover %}{% with kicker="Error 404", heading="Page not found" %}{% include "_band.html.j2" %}{% endwith %}{% endblock %}
 {% block main %}
 <section class="section grid">
   <h1 class="side"><span class="num">404</span>Missing page</h1>
   <div class="body">
     <p>This page isn't in the manual. It may have belonged to the old site, which has been retired.</p>
-    <p><a href="/">Go to the CV</a></p>
   </div>
 </section>
 {% endblock %}

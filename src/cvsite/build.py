@@ -6,9 +6,11 @@
 import argparse
 import datetime as dt
 import hashlib
+import html
 import re
 import shutil
 import tomllib
+import unicodedata
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -18,6 +20,7 @@ from markdown_it import MarkdownIt
 from . import content
 
 ROOT = Path(__file__).resolve().parents[2]
+MARKER = ".cvsite-build"   # marks a folder as build output, so --out never deletes anything else
 
 # Words with an inner capital (dispoGas, TenneT, PostgreSQL, DigitalOcean) are names: never hyphenate them.
 NAMES = re.compile(r"\b\w*[a-z][A-Z]\w*\b")
@@ -68,23 +71,59 @@ def privacy_html(folder: Path) -> str:
     return protect_names(html)
 
 
+TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u00a0": " "})
+
+
+def normal(text: str) -> str:
+    """Compare text the way a reader sees it: entities decoded, tags gone, typography and spacing flattened."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(text)))
+    text = unicodedata.normalize("NFC", text).translate(TYPOGRAPHY)
+    return re.sub(r"\s+", " ", text).casefold()
+
+
+def digit_runs(text: str) -> str:
+    """Join digits separated only by spaces, dots, dashes, slashes or brackets: 600-100 200 -> 600100200."""
+    return re.sub(r"(?<=\d)[\s.\-/()]+(?=\d)", "", text)
+
+
 def check_no_private_data(out: Path, folder: Path) -> None:
-    """Fail the build if any value from cv.private.yaml reached the public output."""
+    """Fail the build, and delete its output, if any value from cv.private.yaml reached the public files."""
     secrets = content.private_values(folder)
+    plain = {s: normal(s) for s in secrets}
+    numbers = set()
+    for s in secrets:
+        digits = re.sub(r"\D", "", s)
+        if len(digits) >= 7:
+            numbers.add(digits[-9:])
+            iso = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", s.strip())
+            if iso:                                    # dates also written day-first: 29.06.1992
+                numbers.add(iso[3] + iso[2] + iso[1])
     leaks = []
     for file in out.rglob("*"):
-        if file.is_file() and file.suffix in {".html", ".css", ".js", ".txt", ".xml", ".json", ".svg"}:
-            text = file.read_text(encoding="utf-8", errors="ignore")
-            leaks += [f"{file.relative_to(out)}: a value starting \"{s[:3]}\"" for s in secrets if s in text]
+        if not file.is_file():
+            continue
+        raw = file.read_bytes().decode("utf-8", errors="ignore")
+        text = normal(raw)
+        hits = [s for s, n in plain.items() if n and n in text]
+        if file.suffix not in {".woff2", ".png", ".jpg", ".ico"}:   # digit matching only in text files
+            runs = digit_runs(text)
+            hits += [f"…{n[-3:]}" for n in numbers if n in runs]
+        leaks += [f"{file.relative_to(out)}: a value starting \"{h[:3]}\"" for h in hits]
     if leaks:
         shutil.rmtree(out)
         raise SystemExit("Private data found in the public build, output deleted:\n  " + "\n  ".join(leaks))
 
 
 def build(content_path: str | None = None, out: Path | None = None, today: dt.date | None = None,
-          drafts: bool = False) -> Path:
+          drafts: bool = False, require_private: bool = False) -> Path:
     folder = content.content_dir(content_path)
-    out = out or ROOT / "dist"
+    out = (out or ROOT / "dist").resolve()
+    if out.exists() and any(out.iterdir()) and not (out / MARKER).exists():
+        raise SystemExit(f"Refusing to replace {out}: it isn't a previous build output (no {MARKER}).")
+    if not (folder / "cv.private.yaml").is_file():
+        if require_private:
+            raise SystemExit(f"No cv.private.yaml in {folder}: the private-data guard can't run, so no deploy.")
+        print(f"warning: no cv.private.yaml in {folder}; the private-data guard has nothing to check")
     today = today or dt.date.today()
     site = settings()
     cv = content.load(folder, private=False, today=today)
@@ -93,7 +132,8 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
     work = out.parent / f".{out.name}.building"
     if work.exists():
         shutil.rmtree(work)
-    shutil.copytree(ROOT / "static", work)
+    shutil.copytree(ROOT / "static", work, ignore=shutil.ignore_patterns(".*"))   # no .DS_Store and friends
+    (work / MARKER).write_text("cvsite build output\n", encoding="utf-8")
 
     env = environment()
     common = {

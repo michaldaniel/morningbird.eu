@@ -7,7 +7,7 @@
 <header class="cover">
   <div class="spine" aria-hidden="true"><div class="column"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(14) %}<span class="tile"></span>{% endfor %}</div></div>
   <div class="board">
-    <p class="fileno">File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+    <p class="fileno"><svg class="regmark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.2"/><path d="M8 0v16M0 8h16"/></svg>File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
     <div class="cover-foot">
       <div class="cover-title">
         <p class="twoline">Reference Manual<br>{{ b.label }}</p>
@@ -19,7 +19,7 @@
         <tbody>
           <tr><th scope="row">Focus</th><td>{{ b.headline }}</td></tr>
           <tr><th scope="row">Location</th><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
-          <tr><th scope="row">Mail</th><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+          <tr><th scope="row">Email</th><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
           {% for p in b.profiles %}<tr><th scope="row">{{ p.network }}</th><td><a href="{{ p.url }}" rel="me">{{ p.url | host }}</a></td></tr>{% endfor %}
         </tbody>
       </table>
@@ -28,7 +28,7 @@
           <caption>Contents</caption>
           <thead><tr><th scope="col">No.</th><th scope="col">Section</th></tr></thead>
           <tbody>
-            {% for s in sections[:4] %}<tr><th scope="row">{{ s.num }}</th><td><a href="#{{ s.id }}">{{ s.title }}</a></td></tr>{% endfor %}
+            {% for s in sections %}<tr><th scope="row">{{ s.num }}</th><td><a href="#{{ s.id }}">{{ s.title }}</a></td></tr>{% endfor %}
           </tbody>
         </table>
       </nav>
@@ -65,14 +65,14 @@
 </section>
 
 <section class="section" id="experience" aria-labelledby="h-experience">
+  <div class="grid">{{ side("experience") }}</div>
   {% for job in cv.work %}
   <article class="job grid">
-    {% if loop.first %}{{ side("experience") }}{% endif %}
     <aside class="notes">
       <p class="jobnote"><span class="num">{{ sec("experience") }}.{{ loop.index }}</span><b>{{ job.name }}</b><span>{{ job.startDate | month }} – {{ job.endDate | default(none) | month }}</span><span class="muted">{{ job.location }}</span></p>
     </aside>
     <div class="body{% if not job.get('endDate') %} rev{% endif %}">
-      <h3>{{ job.position }}</h3>
+      <h3>{{ job.position }}<span class="vh">, {{ job.name }}</span></h3>
       {% if job.summary is defined %}<p>{{ job.summary | prose }}</p>{% endif %}
       <ul class="items">
         {% for h in job.highlights %}<li>{{ h | prose }}</li>{% endfor %}
