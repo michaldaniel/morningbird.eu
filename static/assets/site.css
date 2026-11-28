@@ -109,6 +109,12 @@ a:hover { color: var(--blue); }
 /* printer's registration mark beside the file number */
 .regmark { display: inline-block; width: .95rem; height: .95rem; margin-right: .5rem; vertical-align: -.15rem; }
 .regmark circle, .regmark path { fill: none; stroke: currentColor; stroke-width: 1.1; }
+/* Film grain over the cover and inner-page headers: fine light and dark specks, like a scanned print */
+.cover, .band { position: relative; isolation: isolate; }
+.cover::after, .band::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: .24; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='1.6' intercept='-.3'/><feFuncG type='linear' slope='1.6' intercept='-.3'/><feFuncB type='linear' slope='1.6' intercept='-.3'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
 .board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
 .fileno { align-self: flex-end; text-align: right; margin: 0; white-space: nowrap; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
 .twoline { margin: 0 0 .55rem; font: 700 1.05rem/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
@@ -269,7 +275,7 @@ dl.skills dd { margin: 0; }
   }
   @page { size: A4; margin: 14mm 14mm 16mm; }
   body { display: block; font-size: 10pt; }
-  body::before, .thumbs, .skip, .theme, .tiles, .spine, .contents { display: none !important; }
+  body::before, .cover::after, .band::after, .thumbs, .skip, .theme, .tiles, .spine, .contents { display: none !important; }
   .cover, .band { display: block; min-height: 0 !important; }
   .board { padding: 0 0 4mm; border-bottom: 2px solid #000; }
   .sheet, .backcover .inner { padding: 0; }
