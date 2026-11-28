@@ -89,7 +89,7 @@ a:hover { color: var(--blue); }
 /* clip-path trims the column top and bottom but lets the monogram's full stop hang out to the right */
 /* never a cut square: auto-fill makes only the rows that fit whole; leftover squares land in zero-height rows */
 .column { position: absolute; left: 0; top: 0; bottom: 0; display: grid; grid-template-columns: var(--sq); grid-template-rows: repeat(auto-fill, var(--sq)); grid-auto-rows: 0; gap: .4rem; padding: .4rem; clip-path: inset(0 -40rem 0 0); --sq: clamp(2.6rem, 3.6vw, 3.2rem); }
-.column > * { min-height: 0; overflow: hidden; }
+.column .tile { min-height: 0; overflow: hidden; }   /* the logo is not clipped: its full stop hangs out */
 .column .tile { aspect-ratio: auto; height: 100%; }
 .column .logo { position: relative; z-index: 1; display: flex; align-items: center; }
 /* the M's bands span the square; the full stop (the last ~16% of the drawing) overhangs the column */
