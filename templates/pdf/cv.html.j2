@@ -34,9 +34,9 @@
 
 <section>
   <h2>{{ cv.strengths.title }}</h2>
-  <ul class="strengths">
-    {% for s in cv.strengths["items"] %}<li><b>{{ s.name }}.</b> {{ s.text | nobr }}</li>{% endfor %}
-  </ul>
+  <dl class="pairs">
+    {% for s in cv.strengths["items"] %}<dt>{{ s.name }}</dt><dd>{{ s.text | nobr }}</dd>{% endfor %}
+  </dl>
 </section>
 
 <section>
@@ -55,20 +55,20 @@
 </section>
 
 {% for p in cv.projects %}
-<section class="keep">
+<section>
   <h2>Selected project</h2>
   <p><b>{{ p.name }}</b> ({{ p.url | host }}). {{ p.description | nobr }}</p>
 </section>
 {% endfor %}
 
-<section class="keep">
+<section>
   <h2>Skills</h2>
   <dl class="pairs">
     {% for s in cv.skills %}<dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") | nobr }}</dd>{% endfor %}
   </dl>
 </section>
 
-<section class="keep">
+<section>
   <h2>Education and more</h2>
   <dl class="pairs">
     {% for e in cv.education %}<dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd>{% endfor %}

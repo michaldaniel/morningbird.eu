@@ -11,56 +11,51 @@
 @font-face { font-family: "Plex Serif"; font-weight: 600; font-style: normal; src: url(../../static/assets/fonts/ibm-plex-serif-latin-600-normal.woff2); }
 @font-face { font-family: "Plex Serif Ext"; font-weight: 600; font-style: normal; src: url(../../static/assets/fonts/ibm-plex-serif-latin-ext-600-normal.woff2); }
 
-:root { --ink: #1f1f1f; --muted: #5b5b5b; --rule: #c9c9c9; --accent: #1c6690; }
+/* Black and white; generous spacing; it runs to as many pages as the content needs. */
+:root { --ink: #111; --muted: #555; --rule: #111; --hair: #bdbdbd; }
 
 @page {
   size: A4;
-  margin: 14mm 17mm 16mm;
-  @bottom-right { content: "Michał Daniel · CV · " counter(page) "/" counter(pages); font: 7.5pt "Plex Serif", "Plex Serif Ext", serif; color: #8a8a8a; }
+  margin: 20mm 20mm 20mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Plex Serif", "Plex Serif Ext", serif; color: var(--muted); }
 }
+@page :first { @bottom-right { content: none; } }
 
-html { font: 9pt/1.42 "Plex Serif", "Plex Serif Ext", Georgia, serif; color: var(--ink); }
+html { font: 10pt/1.55 "Plex Serif", "Plex Serif Ext", Georgia, serif; color: var(--ink); }
 body { margin: 0; }
 a { color: inherit; text-decoration: none; }
-p { margin: 0 0 .55em; }
-ul { margin: .2em 0 0; padding: 0; list-style: none; }
+p { margin: 0 0 .7em; }
+ul { margin: 0; padding: 0; list-style: none; }
+.nw { white-space: nowrap; }
 
 /* Header */
-.head { padding-bottom: 3.2mm; border-bottom: .8pt solid var(--accent); margin-bottom: 4.5mm; }
-h1 { font: 700 25pt/1 "Rokkitt", "Rokkitt Ext", serif; letter-spacing: -.01em; margin: 0 0 1.6mm; }
-.role { font-style: italic; font-size: 10.5pt; margin: 0 0 1.8mm; }
-.contact { font-size: 8.4pt; color: var(--muted); margin: 0; }
-.contact + .contact { margin-top: .6mm; }
-.nw { white-space: nowrap; }
-.contact > * + *::before { content: "·"; margin: 0 .5em; color: var(--rule); }
+.head { padding-bottom: 5mm; border-bottom: .6pt solid var(--rule); margin-bottom: 8mm; }
+h1 { font: 700 27pt/1 "Rokkitt", "Rokkitt Ext", serif; letter-spacing: -.01em; margin: 0 0 2.5mm; }
+.role { font-style: italic; font-size: 11pt; margin: 0 0 3mm; }
+.contact { font-size: 9pt; color: var(--muted); margin: 0; line-height: 1.6; }
+.contact > * + *::before { content: "·"; margin: 0 .55em; }
 
 /* Sections */
-section { margin-bottom: 3.3mm; }
-h2 { font: 600 11.5pt/1.2 "Rokkitt", "Rokkitt Ext", serif; color: var(--accent); letter-spacing: .01em;
-     margin: 0 0 1.8mm; padding-bottom: .9mm; border-bottom: .4pt solid var(--rule); }
-h2 { break-after: avoid; }
+section { margin-bottom: 7mm; }
+h2 { font: 600 13pt/1.2 "Rokkitt", "Rokkitt Ext", serif; margin: 0 0 3.5mm; break-after: avoid; }
 .keep { break-inside: avoid; }
 
-/* What I bring: two quiet columns */
-.strengths { columns: 2; column-gap: 7mm; }
-.strengths li { break-inside: avoid; margin-bottom: 1.4mm; }
-
-/* Experience */
-.job { margin-bottom: 2.4mm; }
-.job:last-child { margin-bottom: 0; }
-.jobhead { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; break-after: avoid; }
-h3 { font-weight: 600; font-size: 9.8pt; margin: 0; }
-h3 .org { font-weight: 400; }
-.when { font-size: 8.4pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.where { font-size: 8.4pt; color: var(--muted); font-style: italic; margin: 0 0 .9mm; }
-.jobsum { margin-bottom: .6mm; }
-.job li { position: relative; padding-left: 3.6mm; margin-bottom: .7mm; }
-.job li::before { content: "–"; position: absolute; left: 0; color: var(--accent); }
-.job li, .strengths li { break-inside: avoid; }
-
-/* Label + text pairs (skills, education) */
-.pairs { display: grid; grid-template-columns: 30mm 1fr; column-gap: 4mm; row-gap: 1mm; margin: 0; }
-.pairs dt { font-weight: 600; }
+/* Label + text rows: What I bring, skills, education */
+.pairs { display: grid; grid-template-columns: 40mm 1fr; column-gap: 6mm; row-gap: 2.6mm; margin: 0; }
+.pairs dt { font-weight: 600; break-after: avoid; }
+.pairs dd { break-inside: avoid; }
 .pairs dd { margin: 0; }
 
-.consent { margin-top: 5mm; font-size: 7.4pt; color: var(--muted); }
+/* Experience */
+.job { margin-bottom: 5.5mm; }   /* may break between bullets; the title line never ends a page alone */
+.job:last-child { margin-bottom: 0; }
+.jobhead { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; break-after: avoid; }
+h3 { font-weight: 600; font-size: 10.5pt; margin: 0; }
+h3 .org { font-weight: 400; }
+.when { font-size: 9pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.where { font-size: 9pt; color: var(--muted); font-style: italic; margin: .3mm 0 2mm; }
+.jobsum { margin-bottom: 1.6mm; }
+.job li { position: relative; padding-left: 4.5mm; margin-bottom: 1.4mm; break-inside: avoid; }
+.job li::before { content: "–"; position: absolute; left: 0; }
+
+.consent { margin-top: 6mm; padding-top: 2mm; border-top: .4pt solid var(--hair); font-size: 7.6pt; line-height: 1.4; color: var(--muted); break-before: avoid; }
