@@ -34,7 +34,7 @@
 
 <section>
   <h2>{{ cv.strengths.title }}</h2>
-  <dl class="pairs">
+  <dl class="pairs strengths">
     {% for s in cv.strengths["items"] %}<dt>{{ s.name }}</dt><dd>{{ s.text | nobr }}</dd>{% endfor %}
   </dl>
 </section>
