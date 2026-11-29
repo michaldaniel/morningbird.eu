@@ -29,15 +29,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 .nw { white-space: nowrap; }
 
 /* Header */
-.head { padding-bottom: 5mm; border-bottom: .6pt solid var(--rule); margin-bottom: 8mm; }
+.head { margin-bottom: 9mm; }   /* no rule: the first section heading's rule does that job */
 h1 { font: 700 27pt/1 "Rokkitt", "Rokkitt Ext", serif; letter-spacing: -.01em; margin: 0 0 2.5mm; }
 .role { font-style: italic; font-size: 11pt; margin: 0 0 3mm; }
 .contact { font-size: 9pt; color: var(--muted); margin: 0; line-height: 1.6; }
 .contact > * + *::before { content: "·"; margin: 0 .55em; }
 
 /* Sections */
-section { margin-bottom: 7mm; }
-h2 { font: 600 13pt/1.2 "Rokkitt", "Rokkitt Ext", serif; margin: 0 0 3.5mm; break-after: avoid; }
+section { margin-bottom: 6mm; }
+h2 { font: 700 15pt/1.15 "Rokkitt", "Rokkitt Ext", serif; border-bottom: 1.2pt solid var(--rule); padding-bottom: 1.6mm; margin: 0 0 3.6mm; break-after: avoid; }
 .keep { break-inside: avoid; }
 
 /* Label + text rows: What I bring, skills, education */
@@ -47,7 +47,7 @@ h2 { font: 600 13pt/1.2 "Rokkitt", "Rokkitt Ext", serif; margin: 0 0 3.5mm; brea
 .pairs dd { margin: 0; }
 
 /* Experience */
-.job { margin-bottom: 5.5mm; }   /* may break between bullets; the title line never ends a page alone */
+.job { margin-bottom: 5mm; }   /* may break between bullets; the title line never ends a page alone */
 .job:last-child { margin-bottom: 0; }
 .jobhead { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; break-after: avoid; }
 h3 { font-weight: 600; font-size: 10.5pt; margin: 0; }
