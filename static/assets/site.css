@@ -173,16 +173,17 @@ ul.items li::before { content: ""; position: absolute; left: 0; top: .62em; widt
 /* Justified like print, with hyphenation so word gaps stay even. Product names never hyphenate (.nh,
    added by the build's `prose` filter). Phones keep ragged-right: a narrow column justifies badly. */
 @media (min-width: 761px) {
-  .body p, .body li, .feat p {
+  .body p, .body li {
     text-align: justify; hyphens: auto; -webkit-hyphens: auto;
     hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
   }
 }
+/* Cards are ~30 characters wide: justifying them opens rivers, so they stay ragged-right. */
+.body .feat p { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 .nh { hyphens: none; -webkit-hyphens: none; }
 
 /* What I bring: a manual's features page */
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2rem; padding-bottom: .6rem; }
-.feat { border-top: 1px solid var(--rule); padding-top: .55rem; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.9rem 2rem; padding-bottom: .6rem; }
 .feat .num { display: block; font-family: var(--label); font-weight: 700; font-size: .8rem; color: var(--blue); letter-spacing: .04em; }
 .feat h3 { margin: .1rem 0 .3rem; font-size: 1.12rem; }
 .feat p { margin: 0; font-size: .95rem; line-height: 1.55; }
@@ -201,8 +202,8 @@ ul.items li::before { content: ""; position: absolute; left: 0; top: .62em; widt
 
 /* Skills and education: label column + text */
 dl.skills { margin: 0 0 .4rem; }
-dl.skills > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; padding: .45rem 0; border-top: 1px dotted color-mix(in srgb, var(--rule) 45%, transparent); }
-dl.skills > div:first-child { border-top: 0; padding-top: 0; }
+dl.skills > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; padding: .5rem 0; }   /* no row rules: only section dividers */
+dl.skills > div:first-child { padding-top: 0; }
 dl.skills dt { font-family: var(--label); font-weight: 700; }
 dl.skills dd { margin: 0; }
 
