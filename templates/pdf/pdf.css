@@ -59,3 +59,6 @@ h3 .org { font-weight: 400; }
 .job li::before { content: "–"; position: absolute; left: 0; }
 
 .consent { margin-top: 6mm; padding-top: 2mm; border-top: .4pt solid var(--hair); font-size: 7.6pt; line-height: 1.4; color: var(--muted); break-before: avoid; }
+
+/* Drawn email address in the public PDF: sit on the baseline */
+.em-img { vertical-align: -.275em; }

@@ -80,6 +80,9 @@ a:hover { color: var(--blue); }
 .label { font-family: var(--label); font-weight: 700; letter-spacing: .02em; }
 .muted { color: var(--ink-2); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Drawn email address (shown without JS): sit on the text baseline. Values from the fonts' metrics. */
+.em-img.em-label { vertical-align: -.388em; }
+.em-img.em-text { vertical-align: -.275em; }
 .skip { position: absolute; left: -999px; top: .5rem; z-index: 60; background: var(--paper); color: var(--ink); padding: .4rem .8rem; font-family: var(--label); }
 .skip:focus { left: .5rem; }
 

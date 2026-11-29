@@ -32,8 +32,9 @@ def outline_svg(text: str, face: str, fill: str = "currentColor") -> str:
         glyphs[name].draw(TransformPen(pen, (1, 0, 0, -1, x, 0)))   # flip: font y goes up, SVG y goes down
         x += hmtx[name][0]
     height = asc - desc
-    return (f'<svg class="em-img" viewBox="0 {-asc} {x} {height}" '
-            f'style="height:{height / upem:.3f}em;vertical-align:{desc / upem:.3f}em" '
+    # Size via presentation attributes and a CSS class, not a style attribute: the site's CSP forbids inline styles.
+    return (f'<svg class="em-img em-{face}" viewBox="0 {-asc} {x} {height}" height="{height / upem:.3f}em" '
+            f'width="{x / upem:.3f}em" data-baseline="{desc / upem:.3f}" '
             f'role="img" aria-label="Email address (shown as an image without JavaScript)" focusable="false">'
             f'<path fill="{fill}" d="{pen.getCommands()}"/></svg>')
 
