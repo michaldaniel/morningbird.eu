@@ -41,20 +41,20 @@ h2 { font: 700 15pt/1.15 "Rokkitt", "Rokkitt Ext", serif; border-bottom: 1.2pt s
 .keep { break-inside: avoid; }
 
 /* Label + text rows: What I bring, skills, education and more */
-.pairs { display: grid; grid-template-columns: 43mm 1fr; column-gap: 6mm; row-gap: 2.2mm; margin: 0; }
+.pairs { display: grid; grid-template-columns: 43mm 1fr; column-gap: 6mm; row-gap: 1.8mm; margin: 0; }
 .pairs dt { font-weight: 600; break-after: avoid; }
 .pairs dd { break-inside: avoid; }
 .pairs dd { margin: 0; }
 
 /* Experience */
-.job { margin-bottom: 5mm; }   /* may break between bullets; the title line never ends a page alone */
+.job { margin-bottom: 4mm; }   /* may break between bullets; the title line never ends a page alone */
 .job:last-child { margin-bottom: 0; }
 .jobhead { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; break-after: avoid; }
 h3 { font-weight: 600; font-size: 10.5pt; margin: 0; }
 h3 .org { font-weight: 400; }
 .when { font-size: 9pt; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.where { font-size: 9pt; color: var(--muted); font-style: italic; margin: .3mm 0 2mm; }
-.jobsum { margin-bottom: 1.6mm; }
+.where { font-size: 9pt; color: var(--muted); font-style: italic; margin: .3mm 0 2mm; break-after: avoid; }
+.jobsum { margin-bottom: 1.6mm; break-after: avoid; }
 .job li { position: relative; padding-left: 4.5mm; margin-bottom: 1.15mm; break-inside: avoid; }
 .job li::before { content: "–"; position: absolute; left: 0; }
 
