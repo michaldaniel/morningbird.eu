@@ -1,0 +1,84 @@
+{# The PDF CV: a plain, classic one-column layout. Same data as the website; private details only
+   appear in the private variant (cv.private.yaml merged in). #}
+{% set b = cv.basics %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ b.name }} · Curriculum Vitae</title>
+<meta name="author" content="{{ b.name }}">
+<meta name="description" content="{{ b.label }}. {{ b.headline }}.">
+<link rel="stylesheet" href="pdf.css">
+</head>
+<body>
+
+<header class="head">
+  <h1>{{ b.name }}</h1>
+  <p class="role">{{ b.label }} · {{ b.headline }}</p>
+  <p class="contact">
+    {% if b.location.address is defined %}<span>{{ b.location.address }}, {{ b.location.postalCode }} {{ b.location.city }}, {{ b.location.country }}</span>
+    {% else %}<span>{{ b.location.city }}, {{ b.location.country }}</span>{% endif %}
+    {% if b.phone is defined %}<span>{{ b.phone }}</span>{% endif %}
+    <a href="mailto:{{ b.email }}">{{ b.email }}</a>
+  </p>
+  <p class="contact">
+    <a href="{{ site.url }}">{{ site.url | host }}</a>
+    {% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}
+  </p>
+</header>
+
+<section>
+  <h2>Summary</h2>
+  {% for paragraph in b.summary %}<p>{{ paragraph | nobr }}</p>{% endfor %}
+</section>
+
+<section>
+  <h2>{{ cv.strengths.title }}</h2>
+  <ul class="strengths">
+    {% for s in cv.strengths["items"] %}<li><b>{{ s.name }}.</b> {{ s.text | nobr }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Experience</h2>
+  {% for job in cv.work %}
+  <article class="job">
+    <div class="jobhead">
+      <h3>{{ job.position }}<span class="org">, {{ job.name }}</span></h3>
+      <span class="when">{{ job.startDate | month }} – {{ job.endDate | default(none) | month }}</span>
+    </div>
+    <p class="where">{{ job.location }}</p>
+    {% if job.summary is defined %}<p class="jobsum">{{ job.summary | nobr }}</p>{% endif %}
+    <ul>{% for h in job.highlights %}<li>{{ h | nobr }}</li>{% endfor %}</ul>
+  </article>
+  {% endfor %}
+</section>
+
+{% for p in cv.projects %}
+<section class="keep">
+  <h2>Selected project</h2>
+  <p><b>{{ p.name }}</b> ({{ p.url | host }}). {{ p.description | nobr }}</p>
+</section>
+{% endfor %}
+
+<section class="keep">
+  <h2>Skills</h2>
+  <dl class="pairs">
+    {% for s in cv.skills %}<dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") | nobr }}</dd>{% endfor %}
+  </dl>
+</section>
+
+<section class="keep">
+  <h2>Education and more</h2>
+  <dl class="pairs">
+    {% for e in cv.education %}<dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd>{% endfor %}
+    <dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd>
+    <dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+    <dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+  </dl>
+</section>
+
+{% if cv.consent is defined %}<p class="consent">{{ cv.consent }}</p>{% endif %}
+
+</body>
+</html>

@@ -11,12 +11,14 @@ dependencies = [
     "markdown-it-py>=4.3.0",
     "pyyaml>=6.0.4",
     "watchfiles>=1.3.0",
+    "weasyprint>=70.0",
 ]
 
 [project.scripts]
 build = "cvsite.build:main"
 serve = "cvsite.serve:main"
 deploy = "cvsite.deploy:main"
+pdf = "cvsite.pdf:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

@@ -13,9 +13,10 @@ uv run build              # render dist/
 uv run serve              # http://127.0.0.1:8000, rebuilds on every change
 uv run deploy --dry-run   # build and show what would be uploaded
 uv run deploy             # upload a new release and switch it live
+uv run pdf                # public + private PDF CV into <content>/build/ (private never goes to dist/)
 ```
 
-Requires [uv](https://docs.astral.sh/uv/); it installs the pinned Python and packages itself.
+Requires [uv](https://docs.astral.sh/uv/); it installs the pinned Python and packages itself. Deploys need rsync 3 (`brew install rsync`); PDFs need Pango and poppler from Homebrew.
 
 ## How it fits together
 
@@ -24,7 +25,8 @@ Requires [uv](https://docs.astral.sh/uv/); it installs the pinned Python and pac
 | `site.toml` | Site URL, analytics, deploy target |
 | `templates/` | Jinja templates: the CV page, the privacy page, 404 |
 | `static/assets/` | `site.css`, `site.js`, the monogram, self-hosted fonts |
-| `src/cvsite/` | `build.py`, `serve.py`, `deploy.py`, `content.py` |
+| `templates/pdf/` | The PDF CV: plain one-column A4 template and its stylesheet (serif only) |
+| `src/cvsite/` | `build.py`, `serve.py`, `deploy.py`, `pdf.py`, `content.py` |
 
 - **One blue ink:** the cover's sky blue and the deep blue inside share one hue.
 - **Theme:** follows the system by default; the footer switch can pin light or dark on one device.
