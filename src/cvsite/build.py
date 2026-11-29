@@ -173,6 +173,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "css_v": asset_version(ROOT / "static" / "assets" / "site.css"),
         "js_v": asset_version(ROOT / "static" / "assets" / "site.js"),
         "theme_v": asset_version(ROOT / "static" / "assets" / "theme.js"),
+        "mark_v": asset_version(ROOT / "static" / "assets" / "mark.svg"),
         "analytics_v": asset_version(ROOT / "static" / "assets" / "analytics.js"),
     }
     pages = {

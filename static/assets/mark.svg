@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="75 53.5559 33.835 25.4441" aria-label="M. monogram">
   <!-- Redrawn from the old morningbird.eu header logo: an M of three diagonal bands and a full stop. -->
-  <g fill="#1c6690">
+  <!-- Black and white: dark ink on light tabs, light ink on dark tabs -->
+  <style>g { fill: #111; } @media (prefers-color-scheme: dark) { g { fill: #f2f0ea; } }</style>
+  <g>
     <path d="m 75,57.424872 v -3.868933 h 2.759557 L 90.38804,75.164679 V 79 h -2.499662 z"/>
     <path d="m 81.5,57.424872 v -3.868933 h 2.75955 l 12.62849,21.60874 V 79 h -2.49967 z"/>
     <path d="m 88,57.424872 v -3.868933 h 2.759549 l 12.628491,21.60874 V 79 h -2.49967 z"/>
