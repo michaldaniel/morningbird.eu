@@ -181,7 +181,8 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         shutil.rmtree(work)
         raise SystemExit("PDF failed: " + (result.stderr.strip().splitlines() or ["unknown error"])[-1])
 
-    (work / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
+    # The PDF stays out of search results: robots.txt here, an X-Robots-Tag header on the server, nofollow on the link
+    (work / "robots.txt").write_text(f"User-agent: *\nDisallow: /{PDF_NAME}\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
     (work / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"  <url><loc>{site['url']}/</loc><lastmod>{today.isoformat()}</lastmod></url>\n"

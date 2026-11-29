@@ -21,7 +21,7 @@
           <tr><th scope="row">Location</th><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
           <tr><th scope="row">Email</th><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
           {% for p in b.profiles %}<tr><th scope="row">{{ p.network }}</th><td><a href="{{ p.url }}" rel="me">{{ p.url | host }}</a></td></tr>{% endfor %}
-          <tr><th scope="row">PDF</th><td><a href="/{{ pdf_name }}" download>Download CV (A4, PDF)</a></td></tr>
+          <tr><th scope="row">PDF</th><td><a href="/{{ pdf_name }}" rel="nofollow" download>Download CV (A4, PDF)</a></td></tr>
         </tbody>
       </table>
       <nav class="contents" aria-label="Contents">
