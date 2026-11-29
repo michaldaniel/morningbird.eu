@@ -39,15 +39,27 @@
     const tabs = [...nav.querySelectorAll("a")];
     const sections = tabs.map(a => document.querySelector(a.hash)).filter(Boolean);
     let queued = false;
+    let pinned = null;   // the tab just clicked: stays lit until its jump has finished
+    const mark = section => tabs.forEach(a => a.classList.toggle("on", a.hash === "#" + section.id));
     const update = () => {
       queued = false;
       if (!wide.matches || !sections.length) return;
       nav.classList.toggle("shown", cover.getBoundingClientRect().bottom < innerHeight * 0.2);
-      const line = innerHeight * 0.45;
+      if (pinned) return mark(pinned);
+      // At the very bottom the last sections can't scroll up to the line, so the last one wins.
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) return mark(sections.at(-1));
+      const line = innerHeight * 0.2;
       let current = sections[0];
       for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s;
-      tabs.forEach(a => a.classList.toggle("on", a.hash === "#" + current.id));
+      mark(current);
     };
+    tabs.forEach(a => a.addEventListener("click", () => {
+      pinned = document.querySelector(a.hash);
+      if (pinned) mark(pinned);
+      const release = () => { pinned = null; removeEventListener("scrollend", release); };
+      addEventListener("scrollend", release);
+      setTimeout(release, 1200);   // browsers without scrollend, or no scroll needed
+    }));
     const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request);
