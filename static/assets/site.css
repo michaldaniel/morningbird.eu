@@ -89,7 +89,7 @@ a:hover { color: var(--blue); }
 /* ── Cover ──────────────────────────────────────────────── */
 .cover { display: grid; grid-template-columns: var(--spine) 1fr; min-height: min(66vh, 36rem); background: var(--kraft); }
 /* Spine: one column of squares down the left edge. The monogram is the first square, drawn edge to
-   edge so its 60° bands line up with the tiles below; then white and blue tiles alternate. */
+   edge; below it the M repeats as tiles, blue ones turned a quarter, white ones upright like the logo. */
 .spine { position: relative; background: var(--kraft); }
 /* clip-path trims the column top and bottom but lets the monogram's full stop hang out to the right */
 /* never a cut square: auto-fill makes only the rows that fit whole; leftover squares land in zero-height rows */
@@ -99,7 +99,6 @@ a:hover { color: var(--blue); }
 .column .logo { position: relative; z-index: 1; display: flex; align-items: center; }
 /* the M's bands span the square; the full stop (the last ~16% of the drawing) overhangs the column */
 .column .logo svg { flex: none; width: 119.5%; height: auto; fill: var(--cover-ink); }
-.column .tile { --cut: var(--kraft); }
 .column .tile:nth-child(even) { --ink: var(--sky); }
 .column .tile:nth-child(odd) { --ink: var(--spine-white); }
 /* Print feel: the squares sit a fraction off, as paste-up and press registration drift, and the
@@ -144,11 +143,16 @@ a:hover { color: var(--blue); }
 .band-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 5.5vw, 3.6rem); line-height: .9; letter-spacing: -.02em; color: var(--name); }
 .band-back { margin: .9rem 0 0; font-family: var(--label); font-size: .95rem; }
 
-/* ── Stripe tiles: the monogram's bands ─────────────────── */
+/* ── Tiles: the monogram woven ────────────────────────── */
 /* never a cut square: one row of as many whole tiles as fit, centred; the rest drop into zero-height rows */
 .tiles { --t: clamp(2.2rem, 5vw, 3.4rem); display: grid; grid-template-columns: repeat(auto-fill, var(--t)); grid-template-rows: var(--t); grid-auto-rows: 0; justify-content: center; column-gap: .45rem; row-gap: 0; padding: .45rem 0; overflow: hidden; }
 .tiles .tile { aspect-ratio: auto; min-height: 0; }
-.tile { aspect-ratio: 1; --ink: var(--blue); --cut: var(--paper); background: linear-gradient(60deg, var(--ink) 0 29%, var(--cut) 29% 41%, var(--ink) 41% 70%, var(--cut) 70% 82%, var(--ink) 82%); }
+/* Each tile is the monogram's M (its bands and corner wedges, without the full stop), cut out of the
+   ink as a mask so it takes the tile's colour; every other tile is turned a quarter, which weaves the row.
+   Tiles are always the light tint of the blue; the solid blue is kept for small marks in the text. */
+.tile { aspect-ratio: 1; --ink: var(--sky); background: var(--ink); mask: var(--m) center / 100% 100% no-repeat; -webkit-mask: var(--m) center / 100% 100% no-repeat;
+  --m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='75 53.5559 25.2876 25.4441' preserveAspectRatio='none'><path d='M 75,57.424872 v -3.868933 h 2.759557 L 90.38804,75.164679 V 79 h -2.499662 z M 81.5,57.424872 v -3.868933 h 2.75955 l 12.62849,21.60874 V 79 h -2.49967 z M 88,57.424872 v -3.868933 h 2.759549 l 12.628491,21.60874 V 79 h -2.49967 z M 78,68.14888 h 1.805445 L 86.287599,79 H 78 Z M 100.2876,64.407061 H 98.48215 L 92,53.555941 h 8.2876 z'/></svg>"); }
+.tile:nth-child(even) { --m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='75 53.5559 25.2876 25.4441' preserveAspectRatio='none'><path transform='rotate(90 87.6438 66.278)' d='M 75,57.424872 v -3.868933 h 2.759557 L 90.38804,75.164679 V 79 h -2.499662 z M 81.5,57.424872 v -3.868933 h 2.75955 l 12.62849,21.60874 V 79 h -2.49967 z M 88,57.424872 v -3.868933 h 2.759549 l 12.628491,21.60874 V 79 h -2.49967 z M 78,68.14888 h 1.805445 L 86.287599,79 H 78 Z M 100.2876,64.407061 H 98.48215 L 92,53.555941 h 8.2876 z'/></svg>"); }
 
 /* ── Pages ──────────────────────────────────────────────── */
 .sheet { display: block; padding: 1.5rem var(--pad) 4rem 0; }
