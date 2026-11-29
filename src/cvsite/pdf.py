@@ -64,12 +64,17 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Render the CV as PDF.")
     parser.add_argument("--content", help="CV content folder (default ~/Personal/CV or $CV_CONTENT)")
     parser.add_argument("--public", action="store_true", help="only the public PDF")
+    parser.add_argument("--out", type=Path, help="write only the public PDF, to this path (used by the site build)")
     args = parser.parse_args()
     ensure_libraries()
 
     folder = content.content_dir(args.content)
     today = dt.date.today()
     build_dir = folder / "build"
+
+    if args.out:
+        check_pdf(render(False, folder, args.out, today), folder)
+        return
 
     public = render(False, folder, build_dir / "Michal-Daniel-CV.pdf", today)
     check_pdf(public, folder)

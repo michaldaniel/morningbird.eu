@@ -5,6 +5,9 @@
 """
 import argparse
 import datetime as dt
+import os
+import subprocess
+import sys
 import hashlib
 import html
 import re
@@ -20,6 +23,7 @@ from markdown_it import MarkdownIt
 from . import content
 
 ROOT = Path(__file__).resolve().parents[2]
+PDF_NAME = "Michal-Daniel-CV.pdf"   # the public PDF offered for download on the site
 MARKER = ".cvsite-build"   # marks a folder as build output, so --out never deletes anything else
 
 # Words with an inner capital (dispoGas, TenneT, PostgreSQL, DigitalOcean) are names: never hyphenate them.
@@ -102,7 +106,10 @@ def check_no_private_data(out: Path, folder: Path) -> None:
     for file in out.rglob("*"):
         if not file.is_file():
             continue
-        raw = file.read_bytes().decode("utf-8", errors="ignore")
+        if file.suffix == ".pdf":   # PDF text is compressed inside the file: extract it first
+            raw = subprocess.run(["pdftotext", str(file), "-"], capture_output=True, text=True, check=True).stdout
+        else:
+            raw = file.read_bytes().decode("utf-8", errors="ignore")
         text = normal(raw)
         hits = [s for s, n in plain.items() if n and n in text]
         if file.suffix not in {".woff2", ".png", ".jpg", ".ico"}:   # digit matching only in text files
@@ -139,6 +146,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
     common = {
         "cv": cv,
         "site": site,
+        "pdf_name": PDF_NAME,
         "analytics": analytics,   # local previews don't report to the real Matomo
         "sections": [{"id": sid, "num": f"{i}.0", "n": i, "title": title} for i, (sid, title) in enumerate(SECTIONS, 1)],
         "rev": today.strftime("%Y-%m"),
@@ -164,6 +172,14 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
             target = work / "drafts" / template.name.removesuffix(".j2")
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(env.get_template(f"drafts/{template.name}").render(**common, canonical=None), encoding="utf-8")
+
+    # The public PDF, rendered from the same content (in a subprocess: WeasyPrint needs Homebrew's libraries)
+    env_pdf = dict(os.environ, DYLD_FALLBACK_LIBRARY_PATH=os.environ.get("DYLD_FALLBACK_LIBRARY_PATH", "/opt/homebrew/lib"))
+    cmd = [sys.executable, "-m", "cvsite.pdf", "--out", str(work / PDF_NAME)] + (["--content", str(folder)])
+    result = subprocess.run(cmd, env=env_pdf, capture_output=True, text=True)
+    if result.returncode != 0:
+        shutil.rmtree(work)
+        raise SystemExit("PDF failed: " + (result.stderr.strip().splitlines() or ["unknown error"])[-1])
 
     (work / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site['url']}/sitemap.xml\n", encoding="utf-8")
     (work / "sitemap.xml").write_text(
