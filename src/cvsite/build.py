@@ -46,7 +46,7 @@ SECTIONS = [
     ("experience", "Experience"),
     ("project", "Selected project"),
     ("skills", "Skills"),
-    ("education", "Education"),
+    ("education", "Education and more"),
 ]
 
 

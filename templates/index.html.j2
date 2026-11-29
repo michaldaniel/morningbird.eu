@@ -101,6 +101,7 @@
       {% for s in cv.skills %}
       <div><dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") }}</dd></div>
       {% endfor %}
+      <div><dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     </dl>
   </div>
 </section>
@@ -113,7 +114,6 @@
       <div><dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd></div>
       {% endfor %}
       <div><dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
-      <div><dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
       <div><dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     </dl>
   </div>

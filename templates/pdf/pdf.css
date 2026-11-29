@@ -40,7 +40,7 @@ section { margin-bottom: 6mm; }
 h2 { font: 700 15pt/1.15 "Rokkitt", "Rokkitt Ext", serif; border-bottom: 1.2pt solid var(--rule); padding-bottom: 1.6mm; margin: 0 0 3.6mm; break-after: avoid; }
 .keep { break-inside: avoid; }
 
-/* Label + text rows: What I bring, skills, education */
+/* Label + text rows: What I bring, skills, education and more */
 .pairs { display: grid; grid-template-columns: 43mm 1fr; column-gap: 6mm; row-gap: 2.2mm; margin: 0; }
 .pairs dt { font-weight: 600; break-after: avoid; }
 .pairs dd { break-inside: avoid; }

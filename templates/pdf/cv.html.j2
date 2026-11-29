@@ -65,6 +65,7 @@
   <h2>Skills</h2>
   <dl class="pairs">
     {% for s in cv.skills %}<dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") | nobr }}</dd>{% endfor %}
+    <dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
   </dl>
 </section>
 
@@ -73,7 +74,6 @@
   <dl class="pairs">
     {% for e in cv.education %}<dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd>{% endfor %}
     <dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd>
-    <dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
     <dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
   </dl>
 </section>
