@@ -34,11 +34,11 @@ def main() -> None:
                     importlib.reload(content)
                     importlib.reload(builder)
                 builder.build(args.content, out, drafts=True, analytics=False)
-                print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})")
+                print(f"rebuilt ({len(changes)} change{'s' if len(changes) != 1 else ''})", flush=True)
             except SystemExit as error:   # the private-data guard and missing content exit this way
-                print(f"build failed: {error}")
+                print(f"build failed: {error}", flush=True)
             except Exception:             # any other error: report it and keep watching
-                print("build failed:")
+                print("build failed:", flush=True)
                 traceback.print_exc()
 
     threading.Thread(target=rebuild_on_change, daemon=True).start()
@@ -50,7 +50,7 @@ def main() -> None:
             raise
         raise SystemExit(f"Port {args.port} is already in use. Try: uv run serve --port {args.port + 1}")
     with server:
-        print(f"serving http://127.0.0.1:{args.port}  (drafts: /drafts/)")
+        print(f"serving http://127.0.0.1:{args.port}  (drafts: /drafts/)", flush=True)
         server.serve_forever()
 
 

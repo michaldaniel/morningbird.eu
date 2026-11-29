@@ -124,7 +124,7 @@
             <tbody>
               <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
               <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
-              <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+              <tr><td>Mail</td><td>{{ b.email | email }}</td></tr>
               {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
             </tbody>
           </table>
@@ -154,7 +154,7 @@
             <tbody>
               <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
               <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
-              <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+              <tr><td>Mail</td><td>{{ b.email | email }}</td></tr>
               {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
             </tbody>
           </table>
@@ -179,7 +179,7 @@
           <p class="kicker">Reference Manual</p>
           <h1>{{ b.name }}</h1>
           <p class="role">{{ b.label }} <span>{{ b.headline }}</span></p>
-          <p class="contact"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+          <p class="contact"><span>{{ b.location.city }}, {{ b.location.country }}</span>{{ b.email | email }}{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
         </div>
         <nav class="contents"><p class="label">Contents</p><ol>{% for s in sections[:4] %}<li><a href="#"><span>{{ s.num }}</span>{{ s.title }}</a></li>{% endfor %}</ol></nav>
       </div>
@@ -203,7 +203,7 @@
       <div>
         <h1>{{ b.name }}</h1>
         <p class="abstract"><b>{{ b.label }}: {{ b.headline[0] | lower }}{{ b.headline[1:] }}.</b> {{ b.summary[0].split('. ', 1)[1] }}</p>
-        <p class="contact label"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+        <p class="contact label"><span>{{ b.location.city }}, {{ b.location.country }}</span>{{ b.email | email }}{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
       </div>
     </div>
     <div class="tabs" aria-hidden="true">{% for _ in range(6) %}<i></i>{% endfor %}</div>
@@ -223,7 +223,7 @@
       </div>
     </div>
     <div class="steps" aria-hidden="true">{% for i in range(60) %}<div class="tile" {% if i % 2 == 1 and i > 9 %}style="visibility:hidden"{% endif %}></div>{% endfor %}</div>
-    <div class="floor"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</div>
+    <div class="floor"><span>{{ b.location.city }}, {{ b.location.country }}</span>{{ b.email | email }}{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</div>
   </header>
   <div class="grid after"><span></span><p>Page content continues here.</p></div>
 </section>
@@ -245,7 +245,7 @@
         <tr><td>Role</td><td>{{ b.label }}</td></tr>
         <tr><td>Focus</td><td>{{ b.headline }}</td></tr>
         <tr><td>Location</td><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
-        <tr><td>Mail</td><td><a href="mailto:{{ b.email }}">{{ b.email }}</a></td></tr>
+        <tr><td>Mail</td><td>{{ b.email | email }}</td></tr>
         {% for p in b.profiles %}<tr><td>{{ p.network }}</td><td><a href="{{ p.url }}">{{ p.url | host }}</a></td></tr>{% endfor %}
       </tbody>
     </table>
@@ -262,7 +262,7 @@
       <p class="kick">Reference Manual · File No. {{ site.file_no }}</p>
       <h1>{{ b.name }}</h1>
       <p class="line"><b>{{ b.label }}</b><span>{{ b.headline }}</span></p>
-      <p class="line"><span>{{ b.location.city }}, {{ b.location.country }}</span><a href="mailto:{{ b.email }}">{{ b.email }}</a>{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
+      <p class="line"><span>{{ b.location.city }}, {{ b.location.country }}</span>{{ b.email | email }}{% for p in b.profiles %}<a href="{{ p.url }}">{{ p.url | host }}</a>{% endfor %}</p>
     </div>
   </header>
   <div class="tiles thin" aria-hidden="true">{% for _ in range(90) %}<div class="tile"></div>{% endfor %}</div>

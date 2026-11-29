@@ -19,6 +19,18 @@
   addEventListener("resize", snap);
   document.fonts?.ready.then(snap);
 
+  // Email: the page carries the address encoded (base64 of the reversed address); build the real link here.
+  for (const el of document.querySelectorAll(".em[data-e]")) {
+    try {
+      const address = atob(el.dataset.e).split("").reverse().join("");
+      const a = document.createElement("a");
+      a.href = "mailto:" + address;
+      a.textContent = address;
+      el.replaceChildren(a);
+      el.removeAttribute("data-e");
+    } catch (e) { /* keep the outline image */ }
+  }
+
   // Thumb tabs: only where they're shown (wide screens), and only if the page has the sections.
   const nav = document.querySelector(".thumbs");
   const cover = document.querySelector(".cover");

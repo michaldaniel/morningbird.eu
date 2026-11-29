@@ -19,7 +19,7 @@
     {% if b.location.address is defined %}<span>{{ b.location.address }}, {{ b.location.postalCode }} {{ b.location.city }}, {{ b.location.country }}</span>
     {% else %}<span>{{ b.location.city }}, {{ b.location.country }}</span>{% endif %}
     {% if b.phone is defined %}<span>{{ b.phone }}</span>{% endif %}
-    <a href="mailto:{{ b.email }}">{{ b.email }}</a>
+    {% if private %}<a href="mailto:{{ b.email }}">{{ b.email }}</a>{% else %}<span>{{ b.email | email_outline }}</span>{% endif %}
   </p>
   <p class="contact">
     <a href="{{ site.url }}">{{ site.url | host }}</a>

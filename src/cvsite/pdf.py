@@ -17,7 +17,7 @@ from pathlib import Path
 
 from markupsafe import Markup, escape
 
-from . import content
+from . import content, email
 from .build import ROOT, environment, normal, digit_runs, settings
 
 HOMEBREW_LIB = "/opt/homebrew/lib"
@@ -54,7 +54,8 @@ def render(private: bool, folder: Path, out: Path, today: dt.date) -> Path:
     env = environment()
     # Keep slash-joined terms (Java/Spring, S/MIME, AS4/ebMS) on one line
     env.filters["nobr"] = lambda text: Markup(re.sub(r"(\S+/\S+)", r'<span class="nw">\1</span>', str(escape(text))))
-    html = env.get_template("pdf/cv.html.j2").render(cv=cv, site=settings())
+    env.filters["email_outline"] = lambda address: Markup(email.outline_svg(address, "text", fill="#555"))   # WeasyPrint ignores currentColor here
+    html = env.get_template("pdf/cv.html.j2").render(cv=cv, site=settings(), private=private)
     out.parent.mkdir(parents=True, exist_ok=True)
     HTML(string=html, base_url=str(ROOT / "templates" / "pdf" / "cv.html")).write_pdf(out)
     return out

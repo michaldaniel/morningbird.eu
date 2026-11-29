@@ -11,7 +11,7 @@
         <div class="cover-title"><p class="twoline">Reference Manual<br>{{ b.label }}</p><h1>{{ b.name }}</h1></div>
         <table class="quickref"><caption>Quick reference</caption><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody>
           <tr><th>Focus</th><td>{{ b.headline }}</td></tr><tr><th>Location</th><td>{{ b.location.city }}, {{ b.location.country }}</td></tr>
-          <tr><th>Mail</th><td><a href="#">{{ b.email }}</a></td></tr>{% for p in b.profiles %}<tr><th>{{ p.network }}</th><td><a href="#">{{ p.url | host }}</a></td></tr>{% endfor %}
+          <tr><th>Mail</th><td>{{ b.email | email }}</td></tr>{% for p in b.profiles %}<tr><th>{{ p.network }}</th><td><a href="#">{{ p.url | host }}</a></td></tr>{% endfor %}
         </tbody></table>
         <nav class="contents"><table class="quickref"><caption>Contents</caption><thead><tr><th>No.</th><th>Section</th></tr></thead><tbody>
           {% for s in sections[:4] %}<tr><th>{{ s.num }}</th><td><a href="#">{{ s.title }}</a></td></tr>{% endfor %}

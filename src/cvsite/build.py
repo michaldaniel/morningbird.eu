@@ -20,7 +20,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 from markdown_it import MarkdownIt
 
-from . import content
+from . import content, email
 
 ROOT = Path(__file__).resolve().parents[2]
 PDF_NAME = "Michal-Daniel-CV.pdf"   # the public PDF offered for download on the site
@@ -59,6 +59,7 @@ def environment() -> Environment:
                       trim_blocks=True, lstrip_blocks=True, autoescape=True)
     env.filters["month"] = content.month
     env.filters["prose"] = prose
+    env.filters["email"] = email.protected
     env.filters["host"] = lambda url: re.sub(r"^https?://(www\.)?", "", url).rstrip("/")
     return env
 
@@ -67,12 +68,12 @@ def asset_version(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
 
 
-def privacy_html(folder: Path) -> str:
+def privacy_html(folder: Path, address: str) -> str:
     text = (folder / "copy" / "privacy.md").read_text(encoding="utf-8")
     text = re.sub(r"<!--.*?-->", "", text, flags=re.S)          # drop editor notes
     text = re.sub(r"^# .*\n", "", text, count=1, flags=re.M)    # the page template sets the title
     html = MarkdownIt("commonmark", {"typographer": True}).enable("replacements").enable("smartquotes").render(text)
-    return protect_names(html)
+    return email.protect_in_html(protect_names(html), address)
 
 
 TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-", "\u00a0": " "})
@@ -121,6 +122,24 @@ def check_no_private_data(out: Path, folder: Path) -> None:
         raise SystemExit("Private data found in the public build, output deleted:\n  " + "\n  ".join(leaks))
 
 
+def check_no_plain_email(out: Path, address: str) -> None:
+    """Published files must not carry the email address as text (pages, feeds, the public PDF)."""
+    found = []
+    for file in out.rglob("*"):
+        if not file.is_file() or file.suffix in {".woff2", ".png", ".jpg", ".ico"}:
+            continue
+        if file.suffix == ".pdf":
+            text = subprocess.run(["pdftotext", str(file), "-"], capture_output=True, text=True, check=True).stdout
+            text += subprocess.run(["strings", str(file)], capture_output=True, text=True).stdout   # link targets
+        else:
+            text = html.unescape(file.read_bytes().decode("utf-8", errors="ignore"))
+        if address.casefold() in text.casefold():
+            found.append(str(file.relative_to(out)))
+    if found:
+        shutil.rmtree(out)
+        raise SystemExit("The email address appears as plain text in: " + ", ".join(found))
+
+
 def build(content_path: str | None = None, out: Path | None = None, today: dt.date | None = None,
           drafts: bool = False, require_private: bool = False, analytics: bool = True) -> Path:
     folder = content.content_dir(content_path)
@@ -158,7 +177,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
     }
     pages = {
         "index.html": ("index.html.j2", {"canonical": site["url"] + "/"}),
-        "privacy/index.html": ("privacy.html.j2", {"canonical": site["url"] + "/privacy/", "body": privacy_html(folder)}),
+        "privacy/index.html": ("privacy.html.j2", {"canonical": site["url"] + "/privacy/", "body": privacy_html(folder, cv["basics"]["email"])}),
         "404.html": ("404.html.j2", {"canonical": None}),
     }
     for path, (template, extra) in pages.items():
@@ -190,6 +209,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "</urlset>\n", encoding="utf-8")
 
     check_no_private_data(work, folder)
+    check_no_plain_email(work, cv["basics"]["email"])
     if out.exists():
         old = out.parent / f".{out.name}.old"
         if old.exists():
