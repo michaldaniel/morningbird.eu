@@ -1,0 +1,38 @@
+{# The link preview card (og:image), 1200 × 627, the size LinkedIn and others crop to. Not deployed:
+   render it with the headless browser and save the PNG as static/assets/og-card.png (see README).
+   Always the light cover, and no email address: the image is public and readable by anyone. #}
+{% set b = cv.basics %}
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Link preview card</title>
+<link rel="stylesheet" href="/assets/site.css?v={{ css_v }}">
+<style>
+  html, body { margin: 0; width: 1200px; height: 627px; overflow: hidden; background: var(--kraft); }
+  :root { --spine: 190px; --pad: 64px; }
+  .cover { height: 627px; min-height: 0; }
+  .column { --sq: 62px; }
+  .board { padding: 52px 64px 50px; }
+  .fileno { font-size: 20px; }
+  .twoline { font-size: 26px; margin-bottom: 18px; }
+  .cover-title h1 { font-size: 118px; margin: 0; }
+  .focus { margin: 28px 0 0; font: 400 32px/1.2 var(--label); }
+  .url { margin: 0; font: 700 26px/1 var(--label); letter-spacing: .03em; }
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="spine" aria-hidden="true"><div class="column"><span class="logo">{% include "_mark.svg.j2" %}</span>{% for _ in range(14) %}<span class="tile"></span>{% endfor %}</div></div>
+  <div class="board">
+    <p class="fileno"><svg class="regmark" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="4.2"/><path d="M8 0v16M0 8h16"/></svg>File No. {{ site.file_no }}<br>Order No. MD-{{ rev }}</p>
+    <div class="cover-title">
+      <p class="twoline">Reference Manual<br>{{ b.label }}</p>
+      <h1>{{ b.name }}</h1>
+      <p class="focus">{{ b.headline }}</p>
+    </div>
+    <p class="url">{{ site.url | host }}</p>
+  </div>
+</header>
+</body>
+</html>

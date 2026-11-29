@@ -32,6 +32,11 @@ Requires [uv](https://docs.astral.sh/uv/); it installs the pinned Python and pac
 - **Theme:** follows the system by default; the footer switch can pin light or dark on one device.
 - **Analytics:** self-hosted Matomo, cookieless, Do Not Track honoured. Keep `templates/_analytics.html.j2` and the privacy copy in step.
 - **Privacy guard:** the build fails, and deletes `dist/`, if any value from `cv.private.yaml` shows up in the output.
+- **Link preview card:** `static/assets/og-card.jpg` (the `og:image` for LinkedIn and others) is drawn by `templates/drafts/og-card.html.j2` and rendered by hand. Re-render it when the name, title or headline changes, with `uv run serve` running:
+  ```bash
+  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1200,627 --screenshot=/tmp/og-card.png http://127.0.0.1:8000/drafts/og-card.html
+  magick /tmp/og-card.png -strip -quality 84 -sampling-factor 4:2:0 static/assets/og-card.jpg
+  ```
 - **Deploys** go to `releases/<timestamp>/` on the server; `current` is switched atomically. Roll back by pointing `current` at an older release.
 
 Fonts: Rokkitt, News Cycle and IBM Plex Serif, all under the SIL Open Font License.
