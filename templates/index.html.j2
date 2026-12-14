@@ -1,6 +1,7 @@
 {% extends "_base.html.j2" %}
 {% set b = cv.basics %}
-{% macro side(sid) %}{% set s = sections | selectattr("id", "equalto", sid) | first %}<h2 class="side" id="h-{{ sid }}"><span class="num">{{ s.num }}</span>{{ s.title }}</h2>{% endmacro %}
+{% import "_macros.html.j2" as m %}
+{% macro opener(sid) %}{% set s = sections | selectattr("id", "equalto", sid) | first %}{{ m.opener("Section " ~ s.n, s.num, s.title, id="h-" ~ sid) }}{% endmacro %}
 {% macro sec(sid) %}{{ (sections | selectattr("id", "equalto", sid) | first).n }}{% endmacro %}
 
 {% block cover %}
@@ -40,40 +41,41 @@
 
 {% block thumbs %}
 <nav class="thumbs" aria-label="Sections">
-  {% for s in sections %}<a href="#{{ s.id }}" aria-label="{{ s.num }} {{ s.title }}"><span class="n">{{ s.n }}</span><span class="t">{{ s.title }}</span></a>{% endfor %}
+  {% for s in sections %}<a href="#{{ s.id }}"><span class="n">{{ s.n }}</span> <span class="t">{{ s.tab }}</span></a>{% endfor %}
 </nav>
 {% endblock %}
 
 {% block main %}
-<div class="pagehead grid"><span class="l"></span><span class="r"><span>Curriculum Vitae</span><span>Rev. {{ rev_label }}</span></span></div>
+<div class="pagehead grid"><span class="r"><span>Curriculum Vitae</span><span>Rev. {{ rev_label }}</span></span></div>
 
 <section class="section grid" id="summary" aria-labelledby="h-summary">
-  {{ side("summary") }}
+  {{ opener("summary") }}
   <div class="body">
     {% for paragraph in b.summary %}<p>{{ paragraph | prose }}</p>{% endfor %}
   </div>
 </section>
 
 <section class="section grid" id="strengths" aria-labelledby="h-strengths">
-  {{ side("strengths") }}
+  {{ opener("strengths") }}
   <div class="body">
-    <div class="features">
+    <div class="spec">
+      <p class="spec-head" aria-hidden="true"><span>No.</span><span>Function</span><span>Description</span></p>
       {% for s in cv.strengths["items"] %}
-      <div class="feat"><span class="num">{{ sec("strengths") }}.{{ loop.index }}</span><h3>{{ s.name }}</h3><p>{{ s.text | prose }}</p></div>
+      <div class="spec-row"><span class="num">{{ sec("strengths") }}.{{ loop.index }}</span><h3>{{ s.name }}</h3><p>{{ s.text | prose }}</p></div>
       {% endfor %}
     </div>
   </div>
 </section>
 
 <section class="section" id="experience" aria-labelledby="h-experience">
-  <div class="grid">{{ side("experience") }}</div>
+  <div class="grid">{{ opener("experience") }}</div>
   {% for job in cv.work %}
   <article class="job grid">
     <aside class="notes">
       <p class="jobnote"><span class="num">{{ sec("experience") }}.{{ loop.index }}</span><b>{{ job.name }}</b><span>{{ job.startDate | month }} – {{ job.endDate | default(none) | month }}</span><span class="muted">{{ job.location }}</span></p>
     </aside>
     <div class="body{% if not job.get('endDate') %} rev{% endif %}">
-      <h3>{{ job.position }}<span class="vh">, {{ job.name }}</span></h3>
+      <h3><span class="jn" aria-hidden="true">{{ sec("experience") }}.{{ loop.index }}</span>{{ job.position }}<span class="vh">, {{ job.name }}</span></h3>
       {% if job.summary is defined %}<p>{{ job.summary | prose }}</p>{% endif %}
       <ul class="items">
         {% for h in job.highlights %}<li>{{ h | prose }}</li>{% endfor %}
@@ -84,37 +86,42 @@
 </section>
 
 <section class="section grid" id="project" aria-labelledby="h-project">
-  {{ side("project") }}
+  {{ opener("project") }}
   <div class="body">
     {% for p in cv.projects %}
     <h3>{{ p.name }}</h3>
     <p>{{ p.description | prose }}</p>
+    {% if p.figures is defined %}<ul class="figures">{% for f in p.figures %}<li><b>{{ f.value }}</b> {{ f.label }}</li>{% endfor %}</ul>{% endif %}
     <p class="label link"><a href="{{ p.url }}">{{ p.url | host }}</a></p>
     {% endfor %}
   </div>
 </section>
 
 <section class="section grid" id="skills" aria-labelledby="h-skills">
-  {{ side("skills") }}
+  {{ opener("skills") }}
   <div class="body">
-    <dl class="skills">
+    <div class="refcard">
+    <div class="refcard-head"><p class="refcard-title">Reference Data<span>Skills and standards</span></p><p class="refcard-file">File No. {{ site.file_no }}<br>Rev. {{ rev_label }}</p></div>
+    <p class="ruled-head" aria-hidden="true"><span>Area</span><span>Items</span></p>
+    <dl class="skills ruled">
       {% for s in cv.skills %}
-      <div><dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") }}</dd></div>
+      <div><dt>{{ s.name }}</dt><dd>{{ s.keywords | join(" · ") }}</dd></div>
       {% endfor %}
-      <div><dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Languages</dt><dd>{% for l in cv.languages %}{{ l.language }}, {{ l.fluency | lower }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     </dl>
+    </div>
   </div>
 </section>
 
 <section class="section grid" id="education" aria-labelledby="h-education">
-  {{ side("education") }}
+  {{ opener("education") }}
   <div class="body">
-    <dl class="skills">
+    <dl class="skills ruled">
       {% for e in cv.education %}
       <div><dt>{{ e.startDate }}–{{ e.endDate }}</dt><dd><b>{{ e.studyType }} {{ e.area }}</b>, {{ e.institution }}</dd></div>
       {% endfor %}
-      <div><dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
-      <div><dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Certificates</dt><dd>{% for c in cv.certificates %}{{ c.name }} ({{ c.issuer }}, {{ c.date | month }}){% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
+      <div><dt>Outside work</dt><dd>{% for i in cv.interests %}{{ i.name }}{% if not loop.last %} · {% endif %}{% endfor %}</dd></div>
     </dl>
   </div>
 </section>

@@ -58,11 +58,12 @@ class MarginNotes:
         for m, note in found:                      # numbered in page order
             self.pending.remove(note)
             self.count += 1
-            numbered.append((m, note, f"mn-{self.count}"))
-        for m, note, ident in reversed(numbered):  # spliced in from the end, so earlier offsets hold
+            numbered.append((m, note, self.count))
+        for m, note, n in reversed(numbered):      # spliced in from the end, so earlier offsets hold
+            ident = f"mn-{n}"                       # n: the term's superscript (drawn by CSS) and the note's box
             text = (text[:m.start()]
-                    + f'<span class="mn"><span class="mn-term" id="{ident}-t">{m.group(0)}</span>'
-                    + f'<span class="mn-note" id="{ident}" role="note"><b>{escape(note["title"])}</b> {escape(note["note"])}</span></span>'
+                    + f'<span class="mn"><span class="mn-term" id="{ident}-t" data-n="{n}">{m.group(0)}</span>'
+                    + f'<span class="mn-note" id="{ident}" role="note"><b><span class="mn-n" aria-hidden="true">{n}</span>{escape(note["title"])}</b> {escape(note["note"])}</span></span>'
                     + text[m.end():])
         return text
 
@@ -81,13 +82,14 @@ def prose(context, text) -> Markup:
     return Markup(protect_names(html))
 
 # Section order, numbering and labels: shared by the cover contents, the thumb tabs and the pages.
-SECTIONS = [
+# The third value is the thumb tab's label, set vertically: short, so six tabs fit a laptop screen.
+SECTIONS = [   # id, title[, a shorter name for the thumb tab]
     ("summary", "Summary"),
     ("strengths", "What I bring"),
     ("experience", "Experience"),
-    ("project", "Selected project"),
+    ("project", "Selected project", "Project"),
     ("skills", "Skills"),
-    ("education", "Education and more"),
+    ("education", "Education and more", "Education"),
 ]
 
 
@@ -208,7 +210,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "site": site,
         "pdf_name": PDF_NAME,
         "analytics": analytics,   # local previews don't report to the real Matomo
-        "sections": [{"id": sid, "num": f"{i}.0", "n": i, "title": title} for i, (sid, title) in enumerate(SECTIONS, 1)],
+        "sections": [{"id": sid, "num": f"{i}.0", "n": i, "title": title, "tab": (tab or [title])[0]} for i, (sid, title, *tab) in enumerate(SECTIONS, 1)],
         "rev": today.strftime("%Y-%m"),
         "rev_label": f"{content.MONTHS[today.month - 1]} {today.year}",
         "css_v": asset_version(ROOT / "static" / "assets" / "site.css"),

@@ -39,9 +39,32 @@
   --text: "IBM Plex Serif", Charter, Georgia, serif;
 
   --measure: 38.5rem;        /* ≈64 characters of body text; rem, not ch, so smaller-type rows (running head, footer) match */
-  --spine: clamp(7rem, 19vw, 16rem);   /* one grid: spine width = margin column */
+  --spine: clamp(7rem, 19vw, 16rem);   /* the cover's tile column (and the page's margin column up to 1000px) */
   --pad: clamp(1.25rem, 3.5vw, 3rem);
+  --pad-r: var(--pad);   /* right-hand page padding: wider once the thumb tabs sit in it */
+  /* The margin column's left edge: section numbers, job details and the back-cover mark all start here,
+     and so do the full-width rules (running head, section openers, back cover). --reach carries those
+     rules on past the text column, over the notes column where there is one. Indented only from 760
+     to 1000px, where the margin column is the space under the cover's tile column. */
+  --edge: 0px;
+  /* The page grid: the margin column and the gap after it. Up to 1000px the margin column is the space
+     under the cover's tile column; wider, the whole page moves right to start where the cover's
+     text does, with a narrower margin column of its own. */
+  --col1: var(--spine);
+  --gap1: var(--pad);
+  --left: 0px;   /* the page's left padding (sheet and back cover) */
+  /* On wide monitors the cover's content and the page stop at one width, so they keep a shared right
+     edge instead of running to the screen's; the kraft still runs edge to edge. The right padding grows
+     by whatever is past the cap (100% in padding is the width of the box's container). */
+  --page-max: 75rem;
+  /* from the text column's right edge to the right edge of the page's content, which is also the
+     cover's: 100cqw is the page's width inside its padding */
+  --reach: max(0px, 100cqw - var(--col1) - var(--gap1) - var(--measure));
+  --dl-cols: 9.5rem minmax(0, 1fr);   /* label + text tables (Skills, Education) and their header */
 }
+/* Pages without margin notes (privacy, 404) need no notes column: the cap is the text column itself, so
+   the band, the rules and the back cover end where the text does. */
+.page-narrow { --page-max: calc(var(--col1) + var(--gap1) + var(--measure)); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -117,7 +140,7 @@ a:hover { color: var(--blue); }
   content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: .24; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/><feComponentTransfer><feFuncR type='linear' slope='1.6' intercept='-.3'/><feFuncG type='linear' slope='1.6' intercept='-.3'/><feFuncB type='linear' slope='1.6' intercept='-.3'/></feComponentTransfer></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
 }
-.board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
+.board { background: var(--kraft); color: var(--cover-ink); padding: var(--pad) max(var(--pad-r), 100% - var(--pad) - var(--page-max)) var(--pad) var(--pad); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
 .fileno { align-self: flex-end; text-align: right; margin: 0; white-space: nowrap; font-family: var(--label); font-size: .82rem; line-height: 1.45; }
 .twoline { margin: 0 0 .55rem; font: 700 1.05rem/1.1 var(--label); letter-spacing: .05em; text-transform: uppercase; }
 .cover-title h1 { margin: 0 0 1.2rem; font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 8.2vw, 6.4rem); line-height: .86; letter-spacing: -.025em; color: var(--name); }
@@ -139,7 +162,7 @@ a:hover { color: var(--blue); }
 /* Compact cover for inner pages: same spine, shorter board */
 .band { display: grid; grid-template-columns: var(--spine) 1fr; background: var(--kraft); }
 .band-spine { display: block; min-height: 9rem; }
-.band-board { background: var(--kraft); color: var(--cover-ink); padding: calc(var(--pad) * .8) var(--pad); }
+.band-board { background: var(--kraft); color: var(--cover-ink); padding: calc(var(--pad) * .8) max(var(--pad-r), 100% - var(--pad) - var(--page-max)) calc(var(--pad) * .8) var(--pad); }
 .band-title { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 5.5vw, 3.6rem); line-height: .9; letter-spacing: -.02em; color: var(--name); }
 .band-back { margin: .9rem 0 0; font-family: var(--label); font-size: .95rem; }
 
@@ -155,59 +178,125 @@ a:hover { color: var(--blue); }
 .tile:nth-child(even) { --m: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='75 53.5559 25.2876 25.4441' preserveAspectRatio='none'><path transform='rotate(90 87.6438 66.278)' d='M 75,57.424872 v -3.868933 h 2.759557 L 90.38804,75.164679 V 79 h -2.499662 z M 81.5,57.424872 v -3.868933 h 2.75955 l 12.62849,21.60874 V 79 h -2.49967 z M 88,57.424872 v -3.868933 h 2.759549 l 12.628491,21.60874 V 79 h -2.49967 z M 78,68.14888 h 1.805445 L 86.287599,79 H 78 Z M 100.2876,64.407061 H 98.48215 L 92,53.555941 h 8.2876 z'/></svg>"); }
 
 /* ── Pages ──────────────────────────────────────────────── */
-.sheet { display: block; padding: 1.5rem var(--pad) 4rem 0; }
-.grid { display: grid; grid-template-columns: var(--spine) minmax(0, var(--measure)); column-gap: var(--pad); }
+/* containers, so --reach can be measured against the page's own width (cqw) */
+.sheet { display: block; padding: 1.5rem max(var(--pad-r), 100% - var(--left) - var(--page-max)) 4rem var(--left); container-type: inline-size; }
+.grid { display: grid; grid-template-columns: var(--col1) minmax(0, var(--measure)); column-gap: var(--gap1); }
+@media (width > 1000px) {
+  :root { --col1: 10rem; --gap1: 2.5rem; --left: calc(var(--spine) + var(--pad)); }
+  /* The tables of What I bring, Skills and Education run on to the right edge, over the notes column
+     (What I bring's one note goes under its table) */
+  .spec, .refcard, .section > .body > dl.ruled { margin-right: calc(-1 * var(--reach)); }
+}
+@media (width >= 1280px) {
+  .spec-head, .spec-row { grid-template-columns: 3.5rem 13.75rem minmax(0, 1fr); column-gap: 1.5rem; }
+  .spec-row p { font-size: 1rem; }
+}
 .pagehead { padding: .6rem 0 .5rem; font-family: var(--label); font-size: .85rem; color: var(--ink-2); }
-.pagehead .r { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .5rem; margin-bottom: -.5rem; }
-.section { padding: 1.7rem 0 .6rem; scroll-margin-top: 1rem; }
-.section > .body { border-bottom: 1px solid color-mix(in srgb, var(--rule) 30%, transparent); padding-bottom: .6rem; }
-.side { margin: 0; font-family: var(--display); font-weight: 600; font-size: 1.35rem; line-height: 1.1; text-align: right; }
-.side .num { display: block; font-family: var(--label); font-weight: 700; font-size: .85rem; color: var(--blue); margin-bottom: .2rem; letter-spacing: .04em; }
+.pagehead .r { grid-column: 1 / -1; margin-left: var(--edge); margin-right: calc(-1 * var(--reach)); display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--rule); padding-bottom: .5rem; margin-bottom: -.5rem; }
+/* Vertical rhythm: 6rem from the end of one section to the next section's rule (4.5rem after the running
+   head). Blocks leave no trailing margin in that space, so every gap comes out the same. */
+.section { padding: 6rem 0 0; scroll-margin-top: 1rem; }
+.pagehead + .section { padding-top: 4.5rem; }
+.section > .body { grid-column: 2; }
+.body > :last-child, ul.items > li:last-child { margin-bottom: 0; }
+/* Section opener: a heavy-and-hairline double rule (2px, 2px apart, 1px); under it the section number
+   large in the margin, and the title in the text column on the numeral's baseline, so the two end
+   together and the text follows the title closely (1.3rem). */
+.opener { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin-bottom: 1.3rem; }
+.opener::before { content: ""; grid-area: 1 / 1 / 2 / -1; box-sizing: content-box; height: 2px; margin: 0 calc(-1 * var(--reach)) 1.1rem var(--edge); border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.kicker { display: contents; }
+.kicker .sec { grid-area: 2 / 1; padding-left: var(--edge); font: 700 .75rem/1.3 var(--label); letter-spacing: .1em; text-transform: uppercase; color: var(--blue); }
+.kicker .big { grid-area: 3 / 1; align-self: last baseline; padding-left: var(--edge); font: 300 4.5rem/.95 var(--display); letter-spacing: -.02em; }
+.opener h1, .opener h2 { grid-area: 3 / 2; align-self: last baseline; margin: 0; font: 700 2.75rem/1.05 var(--display); letter-spacing: -.01em; }
 .body > :first-child { margin-top: 0; }
-.body p { margin: 0 0 .85em; }
-h3 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1.15; margin: 1.7rem 0 .25rem; }
+.body p { margin: 0 0 1.1em; }
+/* Item titles (roles, functions, the project) are set in the label face; the slab is kept for sections. */
+h3 { font-family: var(--label); font-weight: 700; font-size: 1.28rem; line-height: 1.25; margin: 1.7rem 0 .75rem; }
 h3:first-child { margin-top: 0; }
 .link { margin-top: -.2rem; }
 ul.items { margin: 0 0 1rem; padding: 0; list-style: none; }
-ul.items li { position: relative; padding-left: 1.3rem; margin-bottom: .35rem; }
+ul.items li { position: relative; padding-left: 1.3rem; margin-bottom: .6rem; }
 ul.items li::before { content: ""; position: absolute; left: 0; top: .62em; width: .5rem; height: .5rem; background: var(--blue); }
 .rev { position: relative; }
-.rev::after { content: ""; position: absolute; left: -1.5rem; top: .25rem; bottom: .3rem; width: 4px; background: var(--blue); }
+/* the current job's bar ends at its last line, above the space before the dotted rule */
+.rev::after { content: ""; position: absolute; left: -1.5rem; top: .25rem; bottom: calc(var(--job-pb) + .3rem); width: 4px; background: var(--blue); }
+.job:last-child > .rev::after { bottom: .3rem; }
 
 /* Justified like print, with hyphenation so word gaps stay even. Product names never hyphenate (.nh,
-   added by the build's `prose` filter). Phones too: looser lines there, but the page keeps one look. */
+   added by the build's `prose` filter). */
 .body p, .body li {
   text-align: justify; hyphens: auto; -webkit-hyphens: auto;
   hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
 }
-/* Cards are ~30 characters wide: justifying them opens rivers, so they stay ragged-right. */
-.body .feat p { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
+/* ...but only where lines are long enough to take it. Measured on this site's own text (word space on a
+   line, against a normal space): at the full 38.5em measure the typical line stretches 1.5x and one in
+   ten 2.2x; down to about 28em (~55 characters) that loosens only to 1.75x and 3.2x; below it the gaps
+   climb fast, to 2x and 4x by 22em, and rivers open. So a column under 28em is set ragged-right, whatever
+   the layout. The query asks the page (.sheet): it is the text column's width wherever the column can be
+   that narrow (phones); in the wider layouts the column never drops below 33em. */
+@container (width < 28em) {
+  .body p, .body li { text-align: left; }
+}
+/* Narrow columns (the function table's descriptions, ~50 characters; the figure labels) open rivers
+   when justified, so they are set ragged. */
+.body .spec p, .body .figures li { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
 .nh { hyphens: none; -webkit-hyphens: none; }
 
-/* What I bring: a manual's features page */
-.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.9rem 2rem; padding-bottom: .6rem; }
-.feat .num { display: block; font-family: var(--label); font-weight: 700; font-size: .8rem; color: var(--blue); letter-spacing: .04em; }
-.feat h3 { margin: .1rem 0 .3rem; font-size: 1.12rem; }
-.feat p { margin: 0; font-size: .95rem; line-height: 1.55; }
+/* What I bring: a manual's function table. NO. / FUNCTION / DESCRIPTION, ruled between rows. */
+.spec-head, .spec-row { display: grid; grid-template-columns: 2.4rem 10.5rem minmax(0, 1fr); column-gap: 1.25rem; }
+.body .spec-head { margin: 0; padding-bottom: .5rem; border-bottom: 2px solid var(--rule); font: 700 .72rem/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; }
+.spec-row { align-items: baseline; padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, var(--rule) 30%, transparent); }
+.spec-row:last-child { border-bottom-color: var(--rule); }
+.spec-row .num { font: 700 1rem/1.5 var(--label); color: var(--blue); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.spec-row h3 { margin: 0; font-size: 1.08rem; line-height: 1.4; }
+.spec-row p { margin: 0; font-size: .95rem; line-height: 1.55; }
 
 /* Experience: one row per job, notes in the margin */
-.job { padding-top: 1.5rem; }
-.job:first-child { padding-top: 0; }
-.job > .side { grid-column: 1; margin-bottom: 1.2rem; }
-.job > .notes { grid-column: 1; text-align: right; }
-.job > .body { grid-column: 2; border-bottom: 1px solid color-mix(in srgb, var(--rule) 30%, transparent); padding-bottom: .6rem; }
-.job:not(:last-child) > .body { border-bottom-style: dotted; }
-.jobnote { margin: .2rem 0 0; font-family: var(--label); font-size: .92rem; line-height: 1.35; display: flex; flex-direction: column; align-items: flex-end; }
+/* Jobs: --job-pb of space, a dotted rule, then --jt to the next (the current job's bar uses both) */
+.job { --jt: 2rem; --job-pb: 2.5rem; padding-top: var(--jt); }
+.job:first-of-type { --jt: 0px; }   /* the first job follows the section opener */
+.job > .notes { grid-column: 1; padding-left: var(--edge); }
+.job > .body { grid-column: 2; border-bottom: 1px dotted color-mix(in srgb, var(--rule) 30%, transparent); padding-bottom: var(--job-pb); }
+.job:last-child > .body { border-bottom: 0; padding-bottom: 0; }
+/* margin-top puts the job number on the role title's baseline */
+.jobnote { margin: .4rem 0 0; font-family: var(--label); font-size: .92rem; line-height: 1.35; display: flex; flex-direction: column; align-items: flex-start; }
 .jobnote .num { font-weight: 700; color: var(--blue); letter-spacing: .04em; font-size: .85rem; margin-bottom: .15rem; }
-.jobnote b { font-size: 1.02rem; }
+.jobnote b { font-size: 1.2rem; line-height: 1.25; }
+.jobnote span { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .job h3 { margin-top: 0; }
+.jn { display: none; }   /* the job number, repeated in the role title for phones */
+
+/* Selected project: its key numbers as a strip of figures */
+.figures { list-style: none; margin: 1.2rem 0 1rem; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+           border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); font: 400 .92rem/1.35 var(--label); }
+.figures li { padding: .9rem 1rem .95rem; border-left: 1px solid color-mix(in srgb, var(--rule) 30%, transparent); }
+.figures li:first-child { padding-left: 0; border-left: 0; }
+.figures b { display: block; margin-bottom: .2rem; font: 700 3rem/1 var(--display); letter-spacing: -.01em; }
+
+/* Skills: a reference data card, like the tinted card that came with the manual */
+.refcard { padding: 2rem 2.5rem 2.25rem; background: color-mix(in srgb, var(--sky) 22%, var(--paper)); font-family: var(--label); }
+.refcard-head { display: flex; justify-content: space-between; align-items: last baseline; gap: 1rem 1.5rem; padding-bottom: 1.1rem; }
+/* .body p would give these paragraph margins and justification */
+.body .refcard-title, .body .refcard-file, .body .ruled-head { margin: 0; }
+.refcard-title { font: 800 2.5rem/1 var(--display); letter-spacing: -.015em; }
+.refcard-title span { display: block; margin-top: .35rem; font: 700 .8rem/1.2 var(--label); letter-spacing: .1em; text-transform: uppercase; }
+.body .refcard-file { text-align: right; font-size: .82rem; line-height: 1.45; }
+.ruled-head { display: grid; grid-template-columns: var(--dl-cols); gap: 1.5rem; padding: .4rem 0; border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule);
+              font: 700 .72rem/1.2 var(--label); letter-spacing: .08em; text-transform: uppercase; }
+.refcard dd { font-size: .98rem; line-height: 1.45; }
 
 /* Skills and education: label column + text */
-dl.skills { margin: 0 0 .4rem; }
-dl.skills > div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem; padding: .5rem 0; }   /* no row rules: only section dividers */
-dl.skills > div:first-child { padding-top: 0; }
+dl.skills { margin: 0; }
+dl.skills > div { display: grid; align-items: baseline; grid-template-columns: var(--dl-cols); gap: 1.5rem; }
 dl.skills dt { font-family: var(--label); font-weight: 700; }
 dl.skills dd { margin: 0; }
+/* Ruled tables: a heavy rule on top, hairlines between rows, a full rule below */
+dl.ruled { border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.ruled-head + dl.ruled { border-top: 0; }
+dl.ruled > div { padding: .9rem 0; }
+.refcard dl.ruled > div { padding: .65rem 0; }
+dl.ruled > div + div { border-top: 1px solid color-mix(in srgb, var(--rule) 30%, transparent); }
+.body > dl.ruled dt { color: var(--blue); font-variant-numeric: tabular-nums; }   /* Education; the card's stay ink */
 
 /* Prose pages (privacy) */
 .prose .body h2 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin: 1.6rem 0 .3rem; }
@@ -218,46 +307,75 @@ dl.skills dd { margin: 0; }
 .prose .body code { font-family: var(--label); font-size: .95em; }
 
 /* ── Thumb index ────────────────────────────────────────── */
-.thumbs { position: fixed; right: 0; top: 50%; transform: translate(110%, -50%); display: none; flex-direction: column; align-items: flex-end; gap: .5rem; z-index: 40; visibility: hidden; transition: transform .35s ease, visibility 0s .35s; }
+/* Tabs cut into the page's fore-edge: a number, and the section's name set vertically. Shown once the
+   cover has scrolled away. They share the screen's height (six tabs), but never cut a name short: a
+   longer one makes its tab taller, and on screens too short for that the tabs show numbers only. */
+.thumbs { position: fixed; right: 0; top: 50%; transform: translate(110%, -50%); display: none; flex-direction: column; gap: .45rem; z-index: 40; visibility: hidden; transition: transform .35s ease, visibility 0s .35s;
+          --tab-h: clamp(4.6rem, (100vh - 4rem) / 6 - .45rem, 7.5rem); }
 .thumbs.shown { transform: translate(0, -50%); visibility: visible; transition: transform .35s ease; }
-.thumbs a { display: flex; align-items: center; height: 3.1rem; max-width: 2.6rem; overflow: hidden; background: var(--tab); color: var(--ink); font-family: var(--label); font-weight: 700; font-size: .8rem; text-decoration: none; white-space: nowrap; transition: max-width .25s ease, background .15s; }
-.thumbs .n { flex: 0 0 2.6rem; text-align: center; }
-.thumbs .t { padding-right: .9rem; font-weight: 400; font-size: .92rem; }
+.thumbs a { display: flex; flex-direction: column; align-items: center; gap: .45rem; width: 2.5rem; min-height: var(--tab-h); padding: .55rem 0;
+            background: var(--tab); color: var(--ink); font-family: var(--label); font-weight: 700; text-decoration: none; transition: background .15s; }
+.thumbs .n { font-size: 1rem; line-height: 1; }
+.thumbs .t { writing-mode: vertical-rl; font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; line-height: 1; }
 .thumbs a.on { background: var(--blue); color: var(--on-blue); }
-.thumbs a:hover, .thumbs a:focus-visible { max-width: 14rem; }
 .thumbs a:hover:not(.on) { background: var(--sky); color: #1d2a33; }
 .thumbs a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-@media (min-width: 1180px) { .thumbs { display: flex; } }
+@media (width >= 1180px) {
+  :root { --pad-r: max(var(--pad), 3.25rem); }   /* the 2.5rem tabs, and air between them and the page */
+  .thumbs { display: flex; }
+}
+@media (height < 43rem) {
+  .thumbs a { min-height: 0; }
+  .thumbs .t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* ── Back cover ─────────────────────────────────────────── */
 .backcover { background: var(--back); color: var(--back-ink); margin-top: 1rem; }
 .backcover .tiles { padding: 0 0 .45rem; background: var(--paper); }
-.backcover .inner { padding: 1.4rem var(--pad) 2rem 0; font-family: var(--label); font-size: .85rem; }
-.backcover .backmark { justify-self: end; align-self: center; width: 3.2rem; color: var(--sky); }
+.backcover .inner { container-type: inline-size; padding: 1.4rem max(var(--pad-r), 100% - var(--left) - var(--page-max)) 2rem var(--left); font-family: var(--label); font-size: .85rem; }
+.backcover .backmark { justify-self: start; margin-left: var(--edge); align-self: center; width: 3.2rem; color: var(--sky); }
 .backcover .backmark svg { display: block; width: 100%; fill: currentColor; }
-.backcover .r { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem 1.4rem; }
+.backcover .r { margin-right: calc(-1 * var(--reach)); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem 1.4rem; }
+.backcover .end { display: inline-flex; align-items: center; gap: 1.4rem; }
 .backcover a { text-decoration-color: var(--sky); }
 .backcover a:hover { color: var(--sky); }
+.theme[hidden] { display: none; }
 .theme { display: inline-flex; border: 1px solid color-mix(in srgb, var(--back-ink) 45%, transparent); }
 .theme button { font: inherit; background: none; color: inherit; border: 0; padding: .1rem .5rem; cursor: pointer; opacity: .7; }
 .theme button[aria-pressed="true"] { background: var(--back-ink); color: var(--back); opacity: 1; }
+@media (pointer: coarse) { .theme button { min-height: 2.75rem; padding: 0 .8rem; } }   /* a finger-sized target */
 
 /* ── Margin notes ───────────────────────────────────────── */
 /* The build puts each note inline right after its term (copy/notes.yaml), so without CSS it reads in
    place. Wide screens: the note stands in the right margin beside its line, between the text and the
    thumb tabs, and lights up while its line passes the middle of the screen. Narrower screens: tap the
-   term to open the note under its line. */
+   term to open the note after its paragraph, or at the end of its list item. */
 .mn-term { text-decoration: underline dotted color-mix(in srgb, var(--blue) 75%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: .24em; }
 .mn-note { font: 400 .84rem/1.42 var(--label); color: var(--ink-2); text-align: left; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
-.mn-note b { display: block; margin-bottom: .1rem; font-weight: 700; font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blue); }
+.mn-note b { display: block; margin-bottom: .15rem; font-weight: 700; font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blue); }
+/* Numbered like footnotes: a superscript after the term (from data-n, silent for screen readers, which
+   read the note in place), and the same number in a solid box before the note's title. inline-block
+   keeps the term's underline off the number; position, not vertical-align, keeps the line spacing. */
+.mn-term::after { content: attr(data-n); content: attr(data-n) / ""; display: inline-block; position: relative; top: -.55em; margin-left: .12em;
+                  font: 700 .64em/1 var(--label); color: var(--blue); }
+.mn-n { display: inline-flex; align-items: center; justify-content: center; min-width: 1.15rem; height: 1.15rem; margin-right: .45rem; padding: 0 .15rem;
+        vertical-align: -.2em; background: var(--blue); color: var(--on-blue); font-size: .72rem; line-height: 1; letter-spacing: 0; }
 
-@media (min-width: 1180px) {
-  :root { --note-gap: 2.2rem; --note-w: min(15rem, 100vw - var(--spine) - var(--pad) - var(--measure) - var(--note-gap) - 4.6rem); }
+/* Notes go in the margin only from 1440px, where their column is wide enough; narrower, they would
+   wrap so tall that they drift far from their lines. */
+@media (width >= 1440px) {
+  /* Notes fill the space from the text column to the page's right edge (--reach, at most 24rem under
+     the page cap), 2.2rem from the text */
+  :root { --note-gap: 2.2rem; --note-w: calc(var(--reach) - var(--note-gap)); }
   .section > .body, .job > .body { position: relative; }   /* notes are placed against the text column */
+  /* What I bring's note, which the script sets under the table: in the text flow, about the width of
+     the description column */
+  .body > .mn-note { display: block; position: static; width: auto; max-width: 30rem; margin: 1.8rem 0 0; animation: none; border-left-color: var(--blue); }
   /* top stays at the term's line (its static position); only the left edge is moved into the margin */
   .mn-note { position: absolute; left: calc(100% + var(--note-gap)); width: var(--note-w);
              padding-left: .75rem; border-left: 2px solid color-mix(in srgb, var(--rule) 35%, transparent); }
-  ul.items .mn-note { left: calc(100% + var(--note-gap)); }   /* li is positioned too: same right edge */
+  /* without the script the note stays in the table, whose row fills the margin: it reads under its line */
+  :root:not(.js) .spec .mn-note { display: block; position: static; width: auto; margin-top: .5rem; }
   .mn:hover .mn-note { color: var(--ink); border-left-color: var(--blue); }
   .mn:hover .mn-term { text-decoration-color: var(--blue); text-decoration-style: solid; }
 
@@ -284,47 +402,81 @@ dl.skills dd { margin: 0; }
   }
 }
 
-@media (max-width: 1179.98px) {
-  /* without JS the note simply shows under its line; with JS it waits for a tap on the term */
+@media screen and (width < 1440px) {
+  /* without JS the note simply shows under its line; with JS it waits for a tap on the term, and the
+     script has moved it after the paragraph or into the end of the list item */
   .mn-note { display: block; margin: .4rem 0 .55rem; padding: .5rem .7rem; border-left: 2px solid var(--blue);
              background: color-mix(in srgb, var(--sky) 16%, transparent); }
+  .body > .mn-note { margin: 0 0 1.1em; }
+  .spec-row > .mn-note { grid-column: -2 / -1; margin: .7rem 0 0; }   /* under the description */
   .js .mn-note { display: none; }
-  .js .mn.open .mn-note { display: block; }
+  .js .mn-note.open { display: block; }
   .js .mn-term { cursor: pointer; border-radius: 2px; }
-  .js .mn-term::after { content: "+"; display: inline-block; margin-left: .12em; font: 700 .7em/1 var(--label); color: var(--blue); vertical-align: .45em; }
-  .js .mn.open .mn-term::after { content: "−"; }
-  .js .mn.open .mn-term { background: color-mix(in srgb, var(--sky) 26%, transparent); }
+  .js .mn-term[aria-expanded="true"] { background: color-mix(in srgb, var(--sky) 26%, transparent); }
 }
 
 /* ── Small screens ──────────────────────────────────────── */
-@media (max-width: 1000px) { .cover-foot { grid-template-areas: "title" "ref" "contents"; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; } .contents .quickref { min-width: 0; width: 100%; } }
-@media (max-width: 760px) {
-  :root { --spine: 4.2rem; }
+@media screen and (760px < width <= 1000px) {
+  :root { --edge: 1rem; }
+  .jobnote { font-size: .85rem; }
+  .jobnote b { font-size: 1.05rem; }
+}
+@media screen and (width <= 1000px) { .cover-foot { grid-template-areas: "title" "ref" "contents"; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; } .contents .quickref { min-width: 0; width: 100%; } }
+@media screen and (width <= 760px) {
+  :root { --spine: 4.2rem; --reach: 0px; }
   .cover { min-height: auto; }
   .board { gap: 2.5rem; }
   .column { --sq: 2.6rem; padding: .4rem .3rem; }
   .quickref caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .quickref tbody th, .quickref td, .quickref thead th { padding-right: .8rem; }
+  .quickref td { overflow-wrap: anywhere; }   /* a long profile URL may break on a 360px phone */
   .sheet { padding: 1.5rem 1rem 4rem; }
   .grid { grid-template-columns: minmax(0, 1fr); }
-  .section { padding-top: 1.3rem; }
-  .side { margin-bottom: .7rem; text-align: left; }
-  .side .num { display: inline; margin-right: .6rem; }
+  .section { padding-top: 3rem; }
+  .pagehead + .section { padding-top: 2.5rem; }
+  /* the numeral column has one width, so titles share a left edge from section to section */
+  .opener { grid-template-columns: minmax(3.9rem, auto) minmax(0, 1fr); column-gap: .85rem; margin-bottom: 1.3rem; }
+  .opener::before { margin-bottom: .9rem; }
+  .kicker .sec { grid-column: 1 / -1; }
+  .kicker .big { font-size: 3rem; }
+  .opener h1, .opener h2 { font-size: 2.1rem; }
+  .section > .body { grid-column: 1; }
   /* The current job's bar: on a phone it hugs the screen edge, like a highlight in the margin, and spans
-     the whole entry from its header line (below the 1.5rem top padding) down; the text stays aligned with
-     the other jobs. left: -1rem is the page's side padding on phones. */
+     the whole entry from its header line (below the job's top space, --jt) down; the text stays aligned
+     with the other jobs. left: -1rem is the page's side padding on phones. */
   .rev::after { display: none; }
   .job:has(> .body.rev) { position: relative; }
-  .job:has(> .body.rev)::before { content: ""; position: absolute; left: -1rem; width: 3px; top: 1.7rem; bottom: 1.2rem; background: var(--blue); }
-  .features { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
-  .job > .side, .job > .notes, .job > .body { grid-column: 1; }
-  .job > .side { margin-bottom: .9rem; }
-  .job > .notes { text-align: left; }
-  .jobnote { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; margin-bottom: .35rem; }
-  .jobnote .num { margin: 0; }
+  .job:has(> .body.rev)::before { content: ""; position: absolute; left: -1rem; width: 3px; top: calc(var(--jt) + .2rem); bottom: calc(var(--job-pb) + .2rem); background: var(--blue); }
+  /* Phones: each job reads like a row of What I bring. "3.1 Role" is the heading, the company, dates
+     and place follow on one quieter line, then the text. The body's children join the job's column
+     (display: contents) so the details line can sit between the heading and the text. */
+  .job { --jt: 1.25rem; --job-pb: 1.75rem; display: flex; flex-direction: column; padding-bottom: var(--job-pb); border-bottom: 1px dotted color-mix(in srgb, var(--rule) 30%, transparent); }
+  .job:last-child { padding-bottom: 0; border-bottom: 0; }
+  .job > .body { display: contents; }
+  .job > .notes { order: 1; }
+  .job > .body > * { order: 2; }
+  .job > .body > h3 { order: 0; margin-bottom: .3rem; }
+  .jn { display: inline; margin-right: .55rem; color: var(--blue); }
+  .jobnote .num { display: none; }
+  /* the middle dots sit in the gaps; one that would start a wrapped line falls outside the clipped box */
+  .jobnote { --gap: 1.1rem; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 var(--gap); margin: 0 0 .9rem; overflow: hidden; font-size: .9rem; color: var(--ink-2); }
+  .jobnote b { font-size: inherit; line-height: inherit; color: var(--ink); }
+  .jobnote b ~ span { position: relative; }
+  .jobnote b ~ span::before { content: "·"; position: absolute; left: calc(var(--gap) / -2); transform: translateX(-50%); color: var(--ink-2); }
+  .spec-head { display: none; }
+  .spec { border-top: 2px solid var(--rule); }
+  .spec-row { grid-template-columns: auto minmax(0, 1fr); column-gap: .55rem; row-gap: .2rem; padding: .85rem 0; }
+  .spec-row p, .spec-row > .mn-note { grid-column: 1 / -1; }
+  .figures li { padding: .65rem .55rem .7rem; }
+  .figures b { font-size: 2.2rem; }
+  .refcard { padding: 1.1rem 1rem 1rem; }
+  .refcard-head { flex-wrap: wrap; }
+  .refcard-title { font-size: 1.95rem; }
+  .ruled-head { display: none; }
+  .ruled-head + dl.ruled { border-top: 2px solid var(--rule); }
   dl.skills > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
   .backcover .inner { padding: 1.4rem 1rem 2rem; row-gap: .9rem; }
-  .backcover .backmark { justify-self: start; width: 2.6rem; }
+  .backcover .backmark { width: 2.6rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -347,6 +499,8 @@ dl.skills dd { margin: 0; }
   .sheet, .backcover .inner { padding: 0; }
   .grid { grid-template-columns: 30mm minmax(0, 1fr); column-gap: 6mm; }
   a { color: inherit; text-decoration: none; }
-  .section, .job, .feat, dl.skills > div { break-inside: avoid; }
-  h2, h3 { break-after: avoid; }
+  /* sections are longer than a page: they break, but never between a title and its text */
+  .opener, .job, .spec-row, .figures, dl.skills > div { break-inside: avoid; }
+  .opener, .section > .grid:first-child, h3 { break-after: avoid; }
+  .mn-term::after { content: none; }
 }

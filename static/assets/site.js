@@ -1,4 +1,5 @@
-// Cover sizing, thumb tabs (appear after the cover, highlight the section in view) and the theme switch.
+// Cover sizing, email links, thumb tabs (appear after the cover, highlight the section in view),
+// margin notes and the theme switch. Breakpoints match site.css.
 (() => {
   // Grow the cover (and inner-page band) to the next whole square, so the tile column ends flush
   // instead of leaving a strip under its last square. Without JS the column simply stops early.
@@ -34,7 +35,7 @@
   // Thumb tabs: only where they're shown (wide screens), and only if the page has the sections.
   const nav = document.querySelector(".thumbs");
   const cover = document.querySelector(".cover");
-  const wide = matchMedia("(min-width: 1180px)");
+  const wide = matchMedia("(width >= 1180px)");
   if (nav && cover) {
     const tabs = [...nav.querySelectorAll("a")];
     const sections = tabs.map(a => document.querySelector(a.hash)).filter(Boolean);
@@ -67,50 +68,74 @@
     update();
   }
 
-  // Margin notes. Wide screens: notes stand beside their line; push one down if it would run into the
-  // one above. Narrower screens: the term is a toggle that opens its note under the line.
-  const notes = [...document.querySelectorAll(".mn")];
-  if (notes.length) {
-    const margin = matchMedia("(min-width: 1180px)");
+  // Margin notes. Wide screens: each note's title sits on the baseline of its term's first line (a
+  // term that wraps would otherwise pull its note down to the last line); a note that would run into
+  // the one above is pushed down. A note from What I bring goes under its table instead, since the
+  // table fills the notes column. Narrower screens: the term is a toggle, and its note opens after the
+  // paragraph or list item, so the sentence is never split. (Without JS a note simply reads in place.)
+  const items = [...document.querySelectorAll(".mn")].map(mn =>
+    ({ mn, term: mn.querySelector(".mn-term"), note: mn.querySelector(".mn-note") }));
+  if (items.length) {
+    const margin = matchMedia("(width >= 1440px)");
+    const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const baseline = el => {   // y of the first line's baseline: a zero-size inline-block sits on it
+      const probe = document.createElement("span");
+      probe.style.cssText = "display:inline-block;width:0;height:0";
+      el.prepend(probe);
+      const y = probe.getBoundingClientRect().top;
+      probe.remove();
+      return y;
+    };
     const settle = () => {
       let floor = -Infinity;
-      for (const mn of notes) {
-        const note = mn.querySelector(".mn-note");
+      const space = 0.875 * rem();   // the least space between two notes
+      for (const { mn, term, note } of items) {
         note.style.marginTop = "";
-        if (!margin.matches) continue;
-        const r = note.getBoundingClientRect();
-        const push = Math.max(0, floor + 14 - r.top);
-        if (push) note.style.marginTop = push + "px";
-        floor = r.bottom + push;
+        if (!margin.matches || !mn.contains(note)) continue;
+        const top = note.getBoundingClientRect().top;
+        const want = Math.max(top + baseline(term) - baseline(note.querySelector("b")), floor + space);
+        note.style.marginTop = (want - top) + "px";
+        floor = note.getBoundingClientRect().bottom;
       }
     };
-    const roles = () => notes.forEach(mn => {
-      const term = mn.querySelector(".mn-term"), note = mn.querySelector(".mn-note");
-      if (margin.matches) {
-        mn.classList.remove("open");
-        ["role", "tabindex", "aria-expanded", "aria-controls"].forEach(a => term.removeAttribute(a));
-      } else {
+    const place = () => {
+      const last = new Map();   // block -> the note placed after it most recently, to keep page order
+      for (const { mn, term, note } of items) {
+        note.classList.remove("open");
+        if (margin.matches) {
+          const table = term.closest(".spec");
+          if (table) { (last.get(table) || table).after(note); last.set(table, note); }
+          else term.after(note);
+          ["role", "tabindex", "aria-expanded", "aria-controls"].forEach(a => term.removeAttribute(a));
+          continue;
+        }
+        const block = term.closest("li, p") || mn;   // a note in any other element opens in place
+        if (block.matches("li")) block.append(note);
+        else (last.get(block) || block).after(note);
+        last.set(block, note);
         term.setAttribute("role", "button");
         term.tabIndex = 0;
         term.setAttribute("aria-controls", note.id);
-        term.setAttribute("aria-expanded", String(mn.classList.contains("open")));
+        term.setAttribute("aria-expanded", "false");
       }
-    });
-    const toggle = mn => {
-      if (margin.matches) return;
-      const open = mn.classList.toggle("open");
-      mn.querySelector(".mn-term").setAttribute("aria-expanded", String(open));
     };
-    notes.forEach(mn => {
-      const term = mn.querySelector(".mn-term");
-      term.addEventListener("click", () => toggle(mn));
-      term.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(mn); }
+    const toggle = ({ term, note }) => {
+      if (margin.matches) return;
+      const open = note.classList.toggle("open");
+      term.setAttribute("aria-expanded", String(open));
+    };
+    items.forEach(item => {
+      item.term.addEventListener("click", () => toggle(item));
+      item.term.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(item); }
       });
     });
-    const refresh = () => { roles(); settle(); };
+    const refresh = () => { place(); settle(); };
     refresh();
-    addEventListener("resize", settle);
+    let queued = false;   // at most one settle per frame while resizing
+    addEventListener("resize", () => {
+      if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; settle(); }); }
+    });
     margin.addEventListener?.("change", refresh);
     document.fonts?.ready.then(settle);
   }

@@ -39,12 +39,13 @@
   <div class="inner grid">
     <span class="backmark">{% include "_mark.svg.j2" %}</span>
     <div class="r">
-      <span>File No. {{ site.file_no }} · Rev. {{ rev }}</span>
-      <a href="/privacy/">Privacy</a>
-      <span class="theme" role="group" aria-label="Colour theme" hidden>
-        <button type="button" data-theme-choice="auto" aria-pressed="true">auto</button><button type="button" data-theme-choice="light" aria-pressed="false">light</button><button type="button" data-theme-choice="dark" aria-pressed="false">dark</button>
+      <span>File No. {{ site.file_no }} · Rev. {{ rev_label }} · Printed in {{ site.city }}</span>
+      <span class="end">
+        <a href="/privacy/">Privacy</a>
+        <span class="theme" role="group" aria-label="Colour theme" hidden>
+          <button type="button" data-theme-choice="auto" aria-pressed="true">auto</button><button type="button" data-theme-choice="light" aria-pressed="false">light</button><button type="button" data-theme-choice="dark" aria-pressed="false">dark</button>
+        </span>
       </span>
-      <span>Printed in {{ site.city }}</span>
     </div>
   </div>
 </footer>

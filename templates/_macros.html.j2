@@ -1,0 +1,6 @@
+{# Section opener: a double rule across the page, then the number large in the margin and the title in the
+   text column. The kicker and number are drawn for the eye (aria-hidden on each span: the kicker's
+   display: contents could drop it in older WebKit); the heading says the number for screen readers. #}
+{% macro opener(kicker, number, title, id=none, tag="h2", spoken=true) -%}
+<div class="opener"><p class="kicker"><span class="sec" aria-hidden="true">{{ kicker }}</span><span class="big" aria-hidden="true">{{ number }}</span></p><{{ tag }}{% if id %} id="{{ id }}"{% endif %}>{% if spoken %}<span class="vh">{{ number }} </span>{% endif %}{{ title }}</{{ tag }}></div>
+{%- endmacro %}
