@@ -16,7 +16,7 @@ import tomllib
 import unicodedata
 from pathlib import Path
 
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from jinja2 import Environment, FileSystemLoader, StrictUndefined, pass_context
 from markupsafe import Markup, escape
 from markdown_it import MarkdownIt
 
@@ -36,8 +36,49 @@ def protect_names(html: str) -> str:
                   f">{html}<")[1:-1]
 
 
-def prose(text) -> Markup:
-    return Markup(protect_names(str(escape(text))))
+class MarginNotes:
+    """Attaches each note to the first use of its phrase in the page's prose, in page order.
+
+    The note goes inline, right after its term, so it is read in place without CSS and by screen
+    readers; the stylesheet moves it into the margin beside its line."""
+
+    def __init__(self, notes: list[dict]):
+        self.pending = list(notes)
+        self.count = 0
+
+    def attach(self, text: str) -> str:
+        """text is escaped HTML without tags. Returns it with this paragraph's notes attached."""
+        found = []
+        for note in self.pending:
+            m = re.search(r"(?<!\w)" + re.escape(str(escape(note["phrase"]))) + r"(?!\w)", text)
+            if m and not any(m.start() < f.end() and f.start() < m.end() for f, _ in found):
+                found.append((m, note))
+        found.sort(key=lambda f: f[0].start())
+        numbered = []
+        for m, note in found:                      # numbered in page order
+            self.pending.remove(note)
+            self.count += 1
+            numbered.append((m, note, f"mn-{self.count}"))
+        for m, note, ident in reversed(numbered):  # spliced in from the end, so earlier offsets hold
+            text = (text[:m.start()]
+                    + f'<span class="mn"><span class="mn-term" id="{ident}-t">{m.group(0)}</span>'
+                    + f'<span class="mn-note" id="{ident}" role="note"><b>{escape(note["title"])}</b> {escape(note["note"])}</span></span>'
+                    + text[m.end():])
+        return text
+
+    def check(self) -> None:
+        if self.pending:
+            raise SystemExit("Margin notes whose phrase isn't on the page (copy/notes.yaml): "
+                             + ", ".join(repr(n["phrase"]) for n in self.pending))
+
+
+@pass_context
+def prose(context, text) -> Markup:
+    html = str(escape(text))
+    notes = context.get("margin_notes")
+    if notes is not None:
+        html = notes.attach(html)
+    return Markup(protect_names(html))
 
 # Section order, numbering and labels: shared by the cover contents, the thumb tabs and the pages.
 SECTIONS = [
@@ -177,8 +218,9 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "og_v": asset_version(ROOT / "static" / "assets" / "og-card.jpg"),
         "analytics_v": asset_version(ROOT / "static" / "assets" / "analytics.js"),
     }
+    notes = MarginNotes(content.margin_notes(folder))   # the CV page only; the PDF has none
     pages = {
-        "index.html": ("index.html.j2", {"canonical": site["url"] + "/"}),
+        "index.html": ("index.html.j2", {"canonical": site["url"] + "/", "margin_notes": notes}),
         "privacy/index.html": ("privacy.html.j2", {"canonical": site["url"] + "/privacy/", "body": privacy_html(folder, cv["basics"]["email"])}),
         "404.html": ("404.html.j2", {"canonical": None}),
     }
@@ -186,6 +228,7 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         target = work / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(env.get_template(template).render(**common, **extra), encoding="utf-8")
+    notes.check()
 
     # Design drafts (templates/drafts/*.j2): only for local previews, never in a deployable build.
     if drafts:

@@ -67,6 +67,54 @@
     update();
   }
 
+  // Margin notes. Wide screens: notes stand beside their line; push one down if it would run into the
+  // one above. Narrower screens: the term is a toggle that opens its note under the line.
+  const notes = [...document.querySelectorAll(".mn")];
+  if (notes.length) {
+    const margin = matchMedia("(min-width: 1180px)");
+    const settle = () => {
+      let floor = -Infinity;
+      for (const mn of notes) {
+        const note = mn.querySelector(".mn-note");
+        note.style.marginTop = "";
+        if (!margin.matches) continue;
+        const r = note.getBoundingClientRect();
+        const push = Math.max(0, floor + 14 - r.top);
+        if (push) note.style.marginTop = push + "px";
+        floor = r.bottom + push;
+      }
+    };
+    const roles = () => notes.forEach(mn => {
+      const term = mn.querySelector(".mn-term"), note = mn.querySelector(".mn-note");
+      if (margin.matches) {
+        mn.classList.remove("open");
+        ["role", "tabindex", "aria-expanded", "aria-controls"].forEach(a => term.removeAttribute(a));
+      } else {
+        term.setAttribute("role", "button");
+        term.tabIndex = 0;
+        term.setAttribute("aria-controls", note.id);
+        term.setAttribute("aria-expanded", String(mn.classList.contains("open")));
+      }
+    });
+    const toggle = mn => {
+      if (margin.matches) return;
+      const open = mn.classList.toggle("open");
+      mn.querySelector(".mn-term").setAttribute("aria-expanded", String(open));
+    };
+    notes.forEach(mn => {
+      const term = mn.querySelector(".mn-term");
+      term.addEventListener("click", () => toggle(mn));
+      term.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(mn); }
+      });
+    });
+    const refresh = () => { roles(); settle(); };
+    refresh();
+    addEventListener("resize", settle);
+    margin.addEventListener?.("change", refresh);
+    document.fonts?.ready.then(settle);
+  }
+
   // Theme: "auto" (the default) follows the system; light/dark are remembered on this device only.
   const root = document.documentElement;
   const group = document.querySelector(".theme");

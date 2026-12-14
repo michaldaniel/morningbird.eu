@@ -56,6 +56,19 @@ def load(folder: Path, private: bool = False, today: dt.date | None = None) -> d
     return fill(cv, {"years": years_since(min(starts), today) if starts else 0})
 
 
+def margin_notes(folder: Path) -> list[dict]:
+    """The website's margin notes (copy/notes.yaml): phrase, title, note. None if the file is absent."""
+    path = folder / "copy" / "notes.yaml"
+    if not path.is_file():
+        return []
+    notes = yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    for n in notes:
+        missing = {"phrase", "title", "note"} - n.keys()
+        if missing:
+            raise SystemExit(f"{path}: a note is missing {', '.join(sorted(missing))}")
+    return notes
+
+
 def private_values(folder: Path) -> list[str]:
     """Every string in cv.private.yaml: none of them may ever appear in the public site."""
     path = folder / "cv.private.yaml"

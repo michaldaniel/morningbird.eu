@@ -244,6 +244,60 @@ dl.skills dd { margin: 0; }
 .theme button { font: inherit; background: none; color: inherit; border: 0; padding: .1rem .5rem; cursor: pointer; opacity: .7; }
 .theme button[aria-pressed="true"] { background: var(--back-ink); color: var(--back); opacity: 1; }
 
+/* ── Margin notes ───────────────────────────────────────── */
+/* The build puts each note inline right after its term (copy/notes.yaml), so without CSS it reads in
+   place. Wide screens: the note stands in the right margin beside its line, between the text and the
+   thumb tabs, and lights up while its line passes the middle of the screen. Narrower screens: tap the
+   term to open the note under its line. */
+.mn-term { text-decoration: underline dotted color-mix(in srgb, var(--blue) 75%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: .24em; }
+.mn-note { font: 400 .84rem/1.42 var(--label); color: var(--ink-2); text-align: left; hyphens: manual; -webkit-hyphens: manual; text-wrap: pretty; }
+.mn-note b { display: block; margin-bottom: .1rem; font-weight: 700; font-size: .78rem; letter-spacing: .07em; text-transform: uppercase; color: var(--blue); }
+
+@media (min-width: 1180px) {
+  :root { --note-gap: 2.2rem; --note-w: min(15rem, 100vw - var(--spine) - var(--pad) - var(--measure) - var(--note-gap) - 4.6rem); }
+  .section > .body, .job > .body { position: relative; }   /* notes are placed against the text column */
+  /* top stays at the term's line (its static position); only the left edge is moved into the margin */
+  .mn-note { position: absolute; left: calc(100% + var(--note-gap)); width: var(--note-w);
+             padding-left: .75rem; border-left: 2px solid color-mix(in srgb, var(--rule) 35%, transparent); }
+  ul.items .mn-note { left: calc(100% + var(--note-gap)); }   /* li is positioned too: same right edge */
+  .mn:hover .mn-note { color: var(--ink); border-left-color: var(--blue); }
+  .mn:hover .mn-term { text-decoration-color: var(--blue); text-decoration-style: solid; }
+
+  /* Lit while its line crosses the middle band of the screen: the term's own view timeline drives
+     both the term and its note, so the two change together. Off for reduced motion, and in browsers
+     without scroll-driven animation the notes simply stay fully readable. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mn { timeline-scope: --mn; }
+      .mn-term { view-timeline: --mn block; animation: mn-term linear both; animation-timeline: --mn; animation-range: cover 0% cover 100%; }
+      .mn-note { animation: mn-note linear both; animation-timeline: --mn; animation-range: cover 0% cover 100%; }
+      @keyframes mn-note {
+        0%, 22%   { opacity: .42; border-left-color: color-mix(in srgb, var(--rule) 35%, transparent); }
+        34%, 66%  { opacity: 1; border-left-color: var(--blue); }
+        78%, 100% { opacity: .42; border-left-color: color-mix(in srgb, var(--rule) 35%, transparent); }
+      }
+      @keyframes mn-term {
+        0%, 22%   { background-color: transparent; }
+        34%, 66%  { background-color: color-mix(in srgb, var(--sky) 26%, transparent); }
+        78%, 100% { background-color: transparent; }
+      }
+      .mn:hover .mn-note { opacity: 1; }
+    }
+  }
+}
+
+@media (max-width: 1179.98px) {
+  /* without JS the note simply shows under its line; with JS it waits for a tap on the term */
+  .mn-note { display: block; margin: .4rem 0 .55rem; padding: .5rem .7rem; border-left: 2px solid var(--blue);
+             background: color-mix(in srgb, var(--sky) 16%, transparent); }
+  .js .mn-note { display: none; }
+  .js .mn.open .mn-note { display: block; }
+  .js .mn-term { cursor: pointer; border-radius: 2px; }
+  .js .mn-term::after { content: "+"; display: inline-block; margin-left: .12em; font: 700 .7em/1 var(--label); color: var(--blue); vertical-align: .45em; }
+  .js .mn.open .mn-term::after { content: "−"; }
+  .js .mn.open .mn-term { background: color-mix(in srgb, var(--sky) 26%, transparent); }
+}
+
 /* ── Small screens ──────────────────────────────────────── */
 @media (max-width: 1000px) { .cover-foot { grid-template-areas: "title" "ref" "contents"; grid-template-columns: minmax(0, 1fr); row-gap: 1.6rem; } .contents .quickref { min-width: 0; width: 100%; } }
 @media (max-width: 760px) {
@@ -283,7 +337,8 @@ dl.skills dd { margin: 0; }
   }
   @page { size: A4; margin: 14mm 14mm 16mm; }
   body { display: block; font-size: 10pt; }
-  body::before, .cover::after, .band::after, .thumbs, .skip, .theme, .tiles, .spine, .contents { display: none !important; }
+  body::before, .cover::after, .band::after, .thumbs, .skip, .theme, .tiles, .spine, .contents, .mn-note { display: none !important; }
+  .mn-term { text-decoration: none; background: none !important; }
   .cover, .band { display: block; min-height: 0 !important; }
   .board { padding: 0 0 4mm; border-bottom: 2px solid #000; }
   .sheet, .backcover .inner { padding: 0; }

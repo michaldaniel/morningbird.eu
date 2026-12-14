@@ -31,6 +31,7 @@ Requires [uv](https://docs.astral.sh/uv/); it installs the pinned Python and pac
 - **One blue ink:** the cover's sky blue and the deep blue inside share one hue.
 - **Theme:** follows the system by default; the footer switch can pin light or dark on one device.
 - **Analytics:** self-hosted Matomo, cookieless, Do Not Track honoured. Keep `templates/_analytics.html.j2` and the privacy copy in step.
+- **Margin notes:** `<content>/copy/notes.yaml` explains domain terms beside the text (website only, not the PDF). Each note attaches to the first use of its phrase in the CV's prose; the build fails if a phrase is no longer on the page. Wide screens show notes in the right margin, lit while their line passes mid-screen; narrower screens open a note when its term is tapped.
 - **Privacy guard:** the build fails, and deletes `dist/`, if any value from `cv.private.yaml` shows up in the output.
 - **Link preview card:** `static/assets/og-card.jpg` (the `og:image` for LinkedIn and others) is drawn by `templates/drafts/og-card.html.j2` and rendered by hand. Re-render it when the name, title or headline changes, with `uv run serve` running:
   ```bash
