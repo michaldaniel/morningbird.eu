@@ -175,12 +175,10 @@ ul.items li::before { content: ""; position: absolute; left: 0; top: .62em; widt
 .rev::after { content: ""; position: absolute; left: -1.5rem; top: .25rem; bottom: .3rem; width: 4px; background: var(--blue); }
 
 /* Justified like print, with hyphenation so word gaps stay even. Product names never hyphenate (.nh,
-   added by the build's `prose` filter). Phones keep ragged-right: a narrow column justifies badly. */
-@media (min-width: 761px) {
-  .body p, .body li {
-    text-align: justify; hyphens: auto; -webkit-hyphens: auto;
-    hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
-  }
+   added by the build's `prose` filter). Phones too: looser lines there, but the page keeps one look. */
+.body p, .body li {
+  text-align: justify; hyphens: auto; -webkit-hyphens: auto;
+  hyphenate-limit-chars: 7 3 3; -webkit-hyphenate-limit-before: 3; -webkit-hyphenate-limit-after: 3;
 }
 /* Cards are ~30 characters wide: justifying them opens rivers, so they stay ragged-right. */
 .body .feat p { text-align: left; hyphens: manual; -webkit-hyphens: manual; }
@@ -312,7 +310,12 @@ dl.skills dd { margin: 0; }
   .section { padding-top: 1.3rem; }
   .side { margin-bottom: .7rem; text-align: left; }
   .side .num { display: inline; margin-right: .6rem; }
-  .rev::after { left: -.75rem; }
+  /* The current job's bar: on a phone it hugs the screen edge, like a highlight in the margin, and spans
+     the whole entry from its header line (below the 1.5rem top padding) down; the text stays aligned with
+     the other jobs. left: -1rem is the page's side padding on phones. */
+  .rev::after { display: none; }
+  .job:has(> .body.rev) { position: relative; }
+  .job:has(> .body.rev)::before { content: ""; position: absolute; left: -1rem; width: 3px; top: 1.7rem; bottom: 1.2rem; background: var(--blue); }
   .features { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .job > .side, .job > .notes, .job > .body { grid-column: 1; }
   .job > .side { margin-bottom: .9rem; }
