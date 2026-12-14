@@ -35,6 +35,7 @@
   // Thumb tabs: only where they're shown (wide screens), and only if the page has the sections.
   const nav = document.querySelector(".thumbs");
   const cover = document.querySelector(".cover");
+  const footer = document.querySelector(".backcover");
   const wide = matchMedia("(width >= 1180px)");
   if (nav && cover) {
     const tabs = [...nav.querySelectorAll("a")];
@@ -45,7 +46,9 @@
     const update = () => {
       queued = false;
       if (!wide.matches || !sections.length) return;
-      nav.classList.toggle("shown", cover.getBoundingClientRect().bottom < innerHeight * 0.2);
+      // in once the cover has scrolled away, out again before the back cover's tiles reach them
+      const clear = !footer || footer.getBoundingClientRect().top > nav.getBoundingClientRect().bottom + 12;
+      nav.classList.toggle("shown", cover.getBoundingClientRect().bottom < innerHeight * 0.2 && clear);
       if (pinned) return mark(pinned);
       // At the very bottom the last sections can't scroll up to the line, so the last one wins.
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) return mark(sections.at(-1));
