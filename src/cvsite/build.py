@@ -10,6 +10,7 @@ import subprocess
 import sys
 import hashlib
 import html
+import json
 import re
 import shutil
 import tomllib
@@ -109,6 +110,29 @@ def environment() -> Environment:
 
 def asset_version(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+def profile_jsonld(cv: dict, site: dict) -> Markup:
+    """The CV's public basics as schema.org Person data, so search engines can show a profile.
+    No email: the address stays out of plain text everywhere."""
+    b = cv["basics"]
+    current = next((job for job in cv["work"] if not job.get("endDate")), None)
+    person = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": b["name"],
+        "jobTitle": b["label"],
+        "description": b["headline"],
+        "url": site["url"] + "/",
+        "address": {"@type": "PostalAddress", "addressLocality": b["location"]["city"],
+                    "addressCountry": b["location"]["country"]},
+        "sameAs": [p["url"] for p in b["profiles"]],
+        **({"worksFor": {"@type": "Organization", "name": current["name"]}} if current else {}),
+        "alumniOf": [{"@type": "CollegeOrUniversity", "name": name}
+                     for name in dict.fromkeys(e["institution"] for e in cv["education"])],
+    }
+    # "</" can't end the script element early
+    return Markup(json.dumps(person, ensure_ascii=False, indent=1).replace("</", "<\\/"))
 
 
 def privacy_html(folder: Path, address: str) -> str:
@@ -217,12 +241,14 @@ def build(content_path: str | None = None, out: Path | None = None, today: dt.da
         "js_v": asset_version(ROOT / "static" / "assets" / "site.js"),
         "theme_v": asset_version(ROOT / "static" / "assets" / "theme.js"),
         "mark_v": asset_version(ROOT / "static" / "assets" / "mark.svg"),
+        "touch_v": asset_version(ROOT / "static" / "apple-touch-icon.png"),
         "og_v": asset_version(ROOT / "static" / "assets" / "og-card.jpg"),
         "analytics_v": asset_version(ROOT / "static" / "assets" / "analytics.js"),
     }
     notes = MarginNotes(content.margin_notes(folder))   # the CV page only; the PDF has none
     pages = {
-        "index.html": ("index.html.j2", {"canonical": site["url"] + "/", "margin_notes": notes}),
+        "index.html": ("index.html.j2", {"canonical": site["url"] + "/", "margin_notes": notes,
+                                         "profile": profile_jsonld(cv, site)}),
         "privacy/index.html": ("privacy.html.j2", {"canonical": site["url"] + "/privacy/", "body": privacy_html(folder, cv["basics"]["email"])}),
         "404.html": ("404.html.j2", {"canonical": None}),
     }

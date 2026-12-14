@@ -77,6 +77,7 @@
     ({ mn, term: mn.querySelector(".mn-term"), note: mn.querySelector(".mn-note") }));
   if (items.length) {
     const margin = matchMedia("(width >= 1440px)");
+    const findable = "onbeforematch" in document.body;   // hidden="until-found": find-in-page opens a note
     const rem = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
     const baseline = el => {   // y of the first line's baseline: a zero-size inline-block sits on it
       const probe = document.createElement("span");
@@ -102,6 +103,7 @@
       const last = new Map();   // block -> the note placed after it most recently, to keep page order
       for (const { mn, term, note } of items) {
         note.classList.remove("open");
+        note.removeAttribute("hidden");
         if (margin.matches) {
           const table = term.closest(".spec");
           if (table) { (last.get(table) || table).after(note); last.set(table, note); }
@@ -117,14 +119,18 @@
         term.tabIndex = 0;
         term.setAttribute("aria-controls", note.id);
         term.setAttribute("aria-expanded", "false");
+        if (findable) note.setAttribute("hidden", "until-found");
       }
     };
-    const toggle = ({ term, note }) => {
-      if (margin.matches) return;
-      const open = note.classList.toggle("open");
+    const setOpen = ({ term, note }, open) => {
+      note.classList.toggle("open", open);
+      if (open) note.removeAttribute("hidden");
+      else if (findable) note.setAttribute("hidden", "until-found");
       term.setAttribute("aria-expanded", String(open));
     };
+    const toggle = item => { if (!margin.matches) setOpen(item, !item.note.classList.contains("open")); };
     items.forEach(item => {
+      item.note.addEventListener("beforematch", () => setOpen(item, true));   // found by the browser's find
       item.term.addEventListener("click", () => toggle(item));
       item.term.addEventListener("keydown", e => {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(item); }
@@ -147,6 +153,9 @@
   const show = choice => buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.themeChoice === choice)));
   let saved = "auto";
   try { const v = localStorage.getItem("theme"); if (v === "light" || v === "dark") saved = v; } catch (e) {}
+  // the browser's bar colour: the chosen theme's, or with "auto" each media variant its own
+  const bar = () => document.querySelectorAll('meta[name="theme-color"]').forEach(m =>
+    m.content = m.dataset[root.dataset.theme || (m.media.includes("dark") ? "dark" : "light")]);
   show(saved);
   if (group) group.hidden = false;   // the switch only works with JS, so it only appears with JS
   buttons.forEach(b => b.addEventListener("click", () => {
@@ -154,5 +163,6 @@
     if (choice === "auto") delete root.dataset.theme; else root.dataset.theme = choice;
     try { choice === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", choice); } catch (e) {}
     show(choice);
+    bar();
   }));
 })();

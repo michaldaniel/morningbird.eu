@@ -8,6 +8,9 @@
 <meta name="description" content="{% block description %}{{ b.name }}, {{ b.label }}. {{ b.headline }}. Curriculum vitae.{% endblock %}">
 {% if canonical %}<link rel="canonical" href="{{ canonical }}">{% endif %}
 <meta name="color-scheme" content="light dark">
+{# The browser's own bar takes the kraft of the cover (theme.js follows a manual theme choice) #}
+<meta name="theme-color" content="#b5865a" media="(prefers-color-scheme: light)" data-light="#b5865a" data-dark="#5b3c26">
+<meta name="theme-color" content="#5b3c26" media="(prefers-color-scheme: dark)" data-light="#b5865a" data-dark="#5b3c26">
 <meta property="og:type" content="profile">
 <meta property="og:title" content="{{ self.title() }}">
 <meta property="og:description" content="{{ self.description() }}">
@@ -20,6 +23,8 @@
 <meta property="og:image:alt" content="Cover of the CV: {{ b.name }}, {{ b.label }}. {{ b.headline }}.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/mark.svg?v={{ mark_v }}" type="image/svg+xml">
+{# Home-screen icon and the /favicon.ico fallback, both drawn by templates/drafts/icon.svg #}
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ touch_v }}">
 <link rel="preload" href="/assets/fonts/rokkitt-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/rokkitt-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>

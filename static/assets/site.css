@@ -15,6 +15,17 @@
 @font-face { font-family: "IBM Plex Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url(fonts/ibm-plex-serif-latin-ext-400-italic.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "IBM Plex Serif"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-serif-latin-600-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "IBM Plex Serif"; font-weight: 600; font-display: swap; src: url(fonts/ibm-plex-serif-latin-ext-600-normal.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Fallbacks shaped like the web fonts, so the page doesn't shift when they arrive: a local Georgia or Arial
+   scaled to the same average width of English text, with the web font's ascent and descent. Computed
+   with fontTools from the font files (hhea metrics, letter-frequency-weighted advances). Where neither
+   local font exists, the face is skipped and the rest of the stack stands in. */
+@font-face { font-family: "Rokkitt Fallback"; font-weight: 100 500; src: local("Georgia"); size-adjust: 97.76%; ascent-override: 83.57%; descent-override: 32.73%; line-gap-override: 0%; }
+@font-face { font-family: "Rokkitt Fallback"; font-weight: 600 900; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 97.76%; ascent-override: 83.57%; descent-override: 32.73%; line-gap-override: 0%; }
+@font-face { font-family: "IBM Plex Serif Fallback"; font-weight: 100 500; src: local("Georgia"); size-adjust: 106.79%; ascent-override: 95.99%; descent-override: 25.75%; line-gap-override: 0%; }
+@font-face { font-family: "IBM Plex Serif Fallback"; font-weight: 100 500; font-style: italic; src: local("Georgia Italic"), local("Georgia-Italic"); size-adjust: 106.79%; ascent-override: 95.99%; descent-override: 25.75%; line-gap-override: 0%; }
+@font-face { font-family: "IBM Plex Serif Fallback"; font-weight: 600 900; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 106.79%; ascent-override: 95.99%; descent-override: 25.75%; line-gap-override: 0%; }
+@font-face { font-family: "News Cycle Fallback"; font-weight: 100 500; src: local("Arial"), local("ArialMT"); size-adjust: 87.59%; ascent-override: 143.49%; descent-override: 44.26%; line-gap-override: 0%; }
+@font-face { font-family: "News Cycle Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 87.59%; ascent-override: 143.49%; descent-override: 44.26%; line-gap-override: 0%; }
 
 /* ── Tokens ─────────────────────────────────────────────── */
 :root {
@@ -34,9 +45,9 @@
   --tab: #a7a59f;
   --grain-opacity: .08;
 
-  --display: "Rokkitt", "Rockwell", "Roboto Slab", serif;
-  --label: "News Cycle", "News Gothic MT", "Arial Narrow", sans-serif;
-  --text: "IBM Plex Serif", Charter, Georgia, serif;
+  --display: "Rokkitt", "Rokkitt Fallback", "Rockwell", "Roboto Slab", serif;
+  --label: "News Cycle", "News Cycle Fallback", "News Gothic MT", "Arial Narrow", sans-serif;
+  --text: "IBM Plex Serif", "IBM Plex Serif Fallback", Charter, Georgia, serif;
 
   --measure: 38.5rem;        /* ≈64 characters of body text; rem, not ch, so smaller-type rows (running head, footer) match */
   --spine: clamp(7rem, 19vw, 16rem);   /* the cover's tile column (and the page's margin column up to 1000px) */
@@ -403,16 +414,24 @@ dl.ruled > div + div { border-top: 1px solid color-mix(in srgb, var(--rule) 30%,
 }
 
 @media screen and (width < 1440px) {
-  /* without JS the note simply shows under its line; with JS it waits for a tap on the term, and the
-     script has moved it after the paragraph or into the end of the list item */
-  .mn-note { display: block; margin: .4rem 0 .55rem; padding: .5rem .7rem; border-left: 2px solid var(--blue);
-             background: color-mix(in srgb, var(--sky) 16%, transparent); }
-  .body > .mn-note { margin: 0 0 1.1em; }
-  .spec-row > .mn-note { grid-column: -2 / -1; margin: .7rem 0 0; }   /* under the description */
-  .js .mn-note { display: none; }
-  .js .mn-note.open { display: block; }
+  /* Without JS the note simply shows under its line. With JS it waits for a tap on the term, and the
+     script has moved it after the paragraph or into the end of the list item. Closed, it is
+     hidden="until-found" where browsers support that: no box at all, but the browser's find can still
+     reach its text and open it. Elsewhere (and before the script runs) a closed note isn't displayed. */
+  .mn-note { display: block; }
+  :root:not(.js) .mn-note, .mn-note.open {
+    margin: .4rem 0 .55rem; padding: .5rem .7rem; border-left: 2px solid var(--blue);
+    background: color-mix(in srgb, var(--sky) 16%, transparent); }
+  :root:not(.js) .body > .mn-note, .body > .mn-note.open { margin: 0 0 1.1em; }
+  .spec-row > .mn-note { grid-column: -2 / -1; }   /* under the description */
+  :root:not(.js) .spec-row > .mn-note, .spec-row > .mn-note.open { margin: .7rem 0 0; }
+  .js .mn-note:not(.open):not([hidden]) { display: none; }
   .js .mn-term { cursor: pointer; border-radius: 2px; }
   .js .mn-term[aria-expanded="true"] { background: color-mix(in srgb, var(--sky) 26%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mn-note.open { animation: mn-open .22s ease-out; }
+    @keyframes mn-open { from { opacity: 0; translate: 0 -.35rem; } }
+  }
 }
 
 /* ── Small screens ──────────────────────────────────────── */
@@ -467,6 +486,7 @@ dl.ruled > div + div { border-top: 1px solid color-mix(in srgb, var(--rule) 30%,
   .spec { border-top: 2px solid var(--rule); }
   .spec-row { grid-template-columns: auto minmax(0, 1fr); column-gap: .55rem; row-gap: .2rem; padding: .85rem 0; }
   .spec-row p, .spec-row > .mn-note { grid-column: 1 / -1; }
+  .spec-row > .mn-note[hidden] { margin-top: -.2rem; }   /* a closed note's empty row adds no row gap */
   .figures li { padding: .65rem .55rem .7rem; }
   .figures b { font-size: 2.2rem; }
   .refcard { padding: 1.1rem 1rem 1rem; }
@@ -477,6 +497,22 @@ dl.ruled > div + div { border-top: 1px solid color-mix(in srgb, var(--rule) 30%,
   dl.skills > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
   .backcover .inner { padding: 1.4rem 1rem 2rem; row-gap: .9rem; }
   .backcover .backmark { width: 2.6rem; }
+}
+
+/* High-contrast themes (Windows) replace background colours, and some marks here are only a fill: the
+   tiles, list bullets, the current job's bar, the lit thumb tab and theme button. Draw those in the
+   theme's own colours; boxes that were only a tint get an outline. */
+@media (forced-colors: active) {
+  .tile, ul.items li::before, .prose .body ul li::before, .rev::after, .job:has(> .body.rev)::before {
+    forced-color-adjust: none; background: CanvasText; }
+  .thumbs a { border: 1px solid; }
+  .thumbs a.on, .theme button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .mn-n, .refcard { border: 1px solid; }
+}
+
+/* Between the CV and the privacy page: a soft cross-fade (where supported; elsewhere a plain load) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

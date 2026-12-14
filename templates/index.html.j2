@@ -39,6 +39,8 @@
 </header>
 {% endblock %}
 
+{% block head %}<script type="application/ld+json">{{ profile }}</script>{% endblock %}
+
 {% block thumbs %}
 <nav class="thumbs" aria-label="Sections">
   {% for s in sections %}<a href="#{{ s.id }}"><span class="n">{{ s.n }}</span> <span class="t">{{ s.tab }}</span></a>{% endfor %}
